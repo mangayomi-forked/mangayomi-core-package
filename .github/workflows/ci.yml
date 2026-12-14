@@ -32,5 +32,9 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
+      # The package must never import the app it belongs to.
+      - name: Check the boundary
+        run: sh tool/check_boundary.sh
+
       - name: Test
         run: flutter test
