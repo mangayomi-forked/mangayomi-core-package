@@ -375,6 +375,48 @@ class Settings {
   int? libraryLastCategoryIdAnime;
   int? libraryLastCategoryIdNovel;
 
+  /// Lets the chosen palette colour the surfaces (backgrounds, cards, bars)
+  /// as well as the accent, the way the app looked before Shiori.
+  ///
+  /// False by default: surfaces stay on Shiori's neutrals and the palette
+  /// only drives the accent.
+  bool? tintSurfacesWithPalette;
+
+  /// Whether the navigation groups the three libraries into one Library
+  /// destination and Updates and History into one Activity destination,
+  /// each with a switcher on its screen. Null, for a library saved before
+  /// the option existed, means on.
+  bool? groupNavDestinations;
+
+  /// Whether a library opens on a row of the series in progress. Null, for a
+  /// library saved before the option existed, means on.
+  bool? showContinueShelf;
+
+  /// Whether a library lists the filters that are on as chips above its
+  /// grid. Null, for a library saved before the option existed, means on.
+  bool? showActiveFilterChips;
+
+  /// Whether the video player's gesture guide has been shown once already.
+  bool? playerGestureHintSeen;
+
+  /// The series whose chapters are listed by their number ("Chapter 12")
+  /// instead of the title the source gives them.
+  List<int>? chapterNumberDisplayMangaIds;
+
+  /// Whether the volume buttons turn the reader's pages (Android, iOS).
+  bool? volumeKeysPaging;
+
+  /// Whether volume up turns forward rather than back.
+  bool? volumeKeysInverted;
+
+  /// How the readers hold the screen: 0 follows the device, 1 portrait,
+  /// 2 landscape.
+  int? readerOrientation;
+
+  /// The screen's brightness while a reader is open, from 1 to 100; -1
+  /// leaves it to the system.
+  int? readerScreenBrightness;
+
   bool? enableDiscordRpc;
 
   bool? hideDiscordRpcInIncognito;
@@ -799,6 +841,16 @@ class Settings {
     this.libraryUpdateSkipNotStarted = false,
     this.externalBrowser = "",
     this.developerMode = false,
+    this.tintSurfacesWithPalette = false,
+    this.groupNavDestinations = true,
+    this.showContinueShelf = true,
+    this.showActiveFilterChips = true,
+    this.playerGestureHintSeen = false,
+    this.chapterNumberDisplayMangaIds = const [],
+    this.volumeKeysPaging = false,
+    this.volumeKeysInverted = false,
+    this.readerOrientation = 0,
+    this.readerScreenBrightness = -1,
   });
 
   Settings.fromJson(Map<String, dynamic> json) {
@@ -1185,6 +1237,17 @@ class Settings {
     libraryUpdateSkipUnread = json['libraryUpdateSkipUnread'];
     libraryUpdateSkipNotStarted = json['libraryUpdateSkipNotStarted'];
     externalBrowser = json['externalBrowser'];
+    tintSurfacesWithPalette = json['tintSurfacesWithPalette'] ?? false;
+    groupNavDestinations = json['groupNavDestinations'] ?? true;
+    showContinueShelf = json['showContinueShelf'] ?? true;
+    showActiveFilterChips = json['showActiveFilterChips'] ?? true;
+    playerGestureHintSeen = json['playerGestureHintSeen'] ?? false;
+    chapterNumberDisplayMangaIds =
+        (json['chapterNumberDisplayMangaIds'] as List?)?.cast<int>() ?? [];
+    volumeKeysPaging = json['volumeKeysPaging'] ?? false;
+    volumeKeysInverted = json['volumeKeysInverted'] ?? false;
+    readerOrientation = json['readerOrientation'] ?? 0;
+    readerScreenBrightness = json['readerScreenBrightness'] ?? -1;
   }
 
   Map<String, dynamic> toJson() => {
@@ -1458,6 +1521,16 @@ class Settings {
     'libraryUpdateSkipUnread': libraryUpdateSkipUnread,
     'libraryUpdateSkipNotStarted': libraryUpdateSkipNotStarted,
     'externalBrowser': externalBrowser,
+    'tintSurfacesWithPalette': tintSurfacesWithPalette,
+    'groupNavDestinations': groupNavDestinations,
+    'showContinueShelf': showContinueShelf,
+    'showActiveFilterChips': showActiveFilterChips,
+    'playerGestureHintSeen': playerGestureHintSeen,
+    'chapterNumberDisplayMangaIds': chapterNumberDisplayMangaIds,
+    'volumeKeysPaging': volumeKeysPaging,
+    'volumeKeysInverted': volumeKeysInverted,
+    'readerOrientation': readerOrientation,
+    'readerScreenBrightness': readerScreenBrightness,
   };
 }
 
