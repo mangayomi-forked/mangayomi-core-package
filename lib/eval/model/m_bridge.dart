@@ -894,6 +894,31 @@ const List<String> _textualDateFormats = [
   'MMM dd,yyyy',
 ];
 
+typedef _BotToastActionData = ({
+  String label,
+  VoidCallback onPressed,
+  String? semanticLabel,
+});
+
+List<_BotToastActionData> _botToastActions(List<Object> actions) {
+  final result = <_BotToastActionData>[];
+  for (final item in actions) {
+    final dynamic action = item;
+    final dynamic label = action.label;
+    final dynamic onPressed = action.onPressed;
+    if (label is! String || onPressed is! Function) continue;
+    final dynamic semanticLabel = action.semanticLabel;
+    result.add((
+      label: label,
+      onPressed: () {
+        onPressed();
+      },
+      semanticLabel: semanticLabel is String ? semanticLabel : null,
+    ));
+  }
+  return result;
+}
+
 void Function() botToast(
   String title, {
   int second = 10,
@@ -913,8 +938,17 @@ void Function() botToast(
   int maxLines = 6,
   VoidCallback? onDetails,
   String? detailsLabel,
+  Object? tone,
+  List<Object> actions = const [],
 }) {
   final context = navigatorKey.currentState?.context;
+  String? toneName;
+  if (tone != null) {
+    final dynamic dynamicTone = tone;
+    final dynamic name = dynamicTone.name;
+    if (name is String) toneName = name;
+  }
+  final toastActions = _botToastActions(actions);
   return BotToast.showNotification(
     onlyOne: onlyOne,
     dismissDirections: dismissDirections,
@@ -923,12 +957,7 @@ void Function() botToast(
     animationDuration: Duration(milliseconds: animationDuration),
     animationReverseDuration: Duration(milliseconds: animationDuration),
     leading: showIcon
-        ? (_) => Image.asset(
-            (themeDark == null
-                ? appIconAssets[Random().nextInt(2)]
-                : appIconAssets[themeDark ? 0 : 1]),
-            height: 25,
-          )
+        ? (_) => _botToastLeading(toneName: toneName, themeDark: themeDark)
         : null,
     // ListTile gives a trailing action its full intrinsic width before laying
     // out the title. A labelled action there can squeeze an error down to one
@@ -940,38 +969,81 @@ void Function() botToast(
         context?.push("/mangawebview", extra: {'url': url, 'title': ''});
       }
 
+      final buttons = <Widget>[
+        if (hasCloudFlare)
+          Semantics(
+            button: true,
+            label: 'Resolve Cloudflare challenge',
+            excludeSemantics: true,
+            onTap: resolveChallenge,
+            child: OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                foregroundColor: context?.secondaryColor,
+                minimumSize: const Size(0, 44),
+              ),
+              onPressed: resolveChallenge,
+              label: const Text('Resolve challenge'),
+              icon: const Icon(Icons.public, size: 18),
+            ),
+          )
+        else if (onDetails != null)
+          TextButton(
+            onPressed: () {
+              cancel();
+              onDetails();
+            },
+            child: Text(detailsLabel ?? 'Details'),
+          ),
+        for (final action in toastActions)
+          Semantics(
+            container: true,
+            button: true,
+            label: action.semanticLabel,
+            onTap: () {
+              cancel();
+              action.onPressed();
+            },
+            excludeSemantics: action.semanticLabel != null,
+            child: TextButton(
+              onPressed: () {
+                cancel();
+                action.onPressed();
+              },
+              child: Text(action.label),
+            ),
+          ),
+      ];
+      final actionWidget = buttons.isEmpty
+          ? null
+          : buttons.length == 1
+          ? buttons.first
+          : Wrap(spacing: 8, children: buttons);
+
       return ToastNotificationContent(
         message: title,
         fontSize: fontSize,
         maxLines: maxLines,
-        action: hasCloudFlare
-            ? Semantics(
-                button: true,
-                label: 'Resolve Cloudflare challenge',
-                excludeSemantics: true,
-                onTap: resolveChallenge,
-                child: OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: context?.secondaryColor,
-                    minimumSize: const Size(0, 44),
-                  ),
-                  onPressed: resolveChallenge,
-                  label: const Text('Resolve challenge'),
-                  icon: const Icon(Icons.public, size: 18),
-                ),
-              )
-            : onDetails == null
-            ? null
-            : TextButton(
-                onPressed: () {
-                  cancel();
-                  onDetails();
-                },
-                child: Text(detailsLabel ?? 'Details'),
-              ),
+        action: actionWidget,
       );
     },
     trailing: null,
+  );
+}
+
+Widget _botToastLeading({String? toneName, bool? themeDark}) {
+  final toneIcon = switch (toneName) {
+    'success' => Icons.check_circle_rounded,
+    'warning' => Icons.warning_rounded,
+    'error' => Icons.error_rounded,
+    'info' => Icons.info_rounded,
+    _ => null,
+  };
+  if (toneIcon != null) return Icon(toneIcon, size: 25);
+  return Image.asset(
+    (themeDark == null
+        ? appIconAssets[Random().nextInt(2)]
+        : appIconAssets[themeDark ? 0 : 1]),
+    height: 25,
   );
 }
 

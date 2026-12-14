@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 import 'dart:math';
 
 import 'package:http_interceptor/http_interceptor.dart';
@@ -8,6 +9,7 @@ import 'package:mangayomi_core/eval/model/m_chapter.dart';
 import 'package:mangayomi_core/eval/model/m_manga.dart';
 import 'package:mangayomi_core/eval/model/m_pages.dart';
 import 'package:mangayomi_core/eval/model/source_preference.dart';
+import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/page.dart';
 import 'package:mangayomi_core/models/source.dart';
 import 'package:mangayomi_core/models/video.dart';
@@ -16,9 +18,21 @@ import 'package:mangayomi_core/services/http/cf_proxy_store.dart';
 import 'package:mangayomi_core/services/http/m_client.dart';
 import 'package:mangayomi_core/utils/constant.dart';
 
-import '../../models/manga.dart';
 import '../interface.dart';
 import 'models.dart';
+
+/// Some Mihon sources return memo data without repeating the requested slug.
+/// The memo enriches that address; storing it alone loses the work on refresh.
+String resolveMihonDetailUrl(String requestedUrl, String? returnedUrl) {
+  const memoMarker = '|mangayomi-memo|';
+  final returned = returnedUrl?.trim() ?? '';
+  if (returned.isEmpty) return requestedUrl;
+  if (returned.startsWith(memoMarker)) {
+    final base = requestedUrl.split(memoMarker).first;
+    return base.isEmpty ? requestedUrl : '$base$returned';
+  }
+  return returned;
+}
 
 class MihonExtensionService implements ExtensionService {
   late String androidProxyServer;
@@ -169,7 +183,7 @@ class MihonExtensionService implements ExtensionService {
     final chapters = await getChapterList(url);
     return MManga(
       name: data['title'],
-      link: data['url'],
+      link: resolveMihonDetailUrl(url, data['url'] as String?),
       artist: data['artist'],
       author: data['author'],
       description: data['description'],
@@ -251,13 +265,30 @@ class MihonExtensionService implements ExtensionService {
       "sourceId": source.id?.toString(),
     });
     final data = jsonDecode(res.body) as List;
-    return data.map((e) {
+    final videos = <Video>[];
+    for (final e in data) {
+      if (e is! Map) continue;
+      final videoUrl = (e['videoUrl'] as String?)?.trim() ?? '';
+      final rawUrl = (e['url'] as String?)?.trim() ?? '';
+      final effectiveUrl = (videoUrl.isNotEmpty && videoUrl != 'null')
+          ? videoUrl
+          : rawUrl;
+      if (effectiveUrl.isEmpty || effectiveUrl == 'null') continue;
+      final originalUrl = (rawUrl.isNotEmpty && rawUrl != 'null')
+          ? rawUrl
+          : effectiveUrl;
+      final rawQuality = (e['quality'] as String?)?.trim() ?? '';
+      final rawTitle = (e['videoTitle'] as String?)?.trim() ?? '';
+      final quality = rawQuality.isNotEmpty
+          ? rawQuality
+          : (rawTitle.isNotEmpty ? rawTitle : 'Default');
+
       final tempHeaders =
           e['headers']?['namesAndValues\$okhttp'] as List<dynamic>?;
       final Map<String, String> headers = {};
       if (tempHeaders != null) {
         for (var i = 0; i + 1 < tempHeaders.length; i += 2) {
-          headers[tempHeaders[i]] = tempHeaders[i + 1];
+          headers[tempHeaders[i].toString()] = tempHeaders[i + 1].toString();
         }
       } else if (e['headers'] is Map) {
         (e['headers'] as Map).forEach((k, v) {
@@ -266,33 +297,36 @@ class MihonExtensionService implements ExtensionService {
           }
         });
       }
-      return Video(
-        e['videoUrl'],
-        e['quality'],
-        e['url'],
-        headers: headers,
-        audios:
-            (e['audioTracks'] as List?)
-                ?.map(
-                  (e) => Track(
-                    file: e['file'] ?? e['url'],
-                    label: e['label'] ?? e['lang'],
-                  ),
-                )
-                .toList() ??
-            [],
-        subtitles:
-            (e['subtitleTracks'] as List?)
-                ?.map(
-                  (e) => Track(
-                    file: e['file'] ?? e['url'],
-                    label: e['label'] ?? e['lang'],
-                  ),
-                )
-                .toList() ??
-            [],
+      videos.add(
+        Video(
+          effectiveUrl,
+          quality,
+          originalUrl,
+          headers: headers,
+          audios:
+              (e['audioTracks'] as List?)
+                  ?.map(
+                    (e) => Track(
+                      file: e['file'] ?? e['url'],
+                      label: e['label'] ?? e['lang'],
+                    ),
+                  )
+                  .toList() ??
+              [],
+          subtitles:
+              (e['subtitleTracks'] as List?)
+                  ?.map(
+                    (e) => Track(
+                      file: e['file'] ?? e['url'],
+                      label: e['label'] ?? e['lang'],
+                    ),
+                  )
+                  .toList() ??
+              [],
+        ),
       );
-    }).toList();
+    }
+    return videos;
   }
 
   @override
@@ -393,13 +427,29 @@ class MihonExtensionService implements ExtensionService {
         // solveWithCfProxy persisted the clearance cookies + user-agent, and
         // getCookie() reads them back, so the retry carries them.
         res = await _postDalvik(body);
+      } else if (!Platform.isLinux && cfPort > 0 && source.baseUrl != null) {
+        try {
+          final resolveRes = await client.post(
+            Uri.parse('http://127.0.0.1:$cfPort/resolve_cf'),
+            body: jsonEncode({'url': source.baseUrl!}),
+          );
+          if (resolveRes.statusCode == 200) {
+            final data = jsonDecode(resolveRes.body) as Map<String, dynamic>;
+            if (data['result'] == true) {
+              res = await _postDalvik(body);
+            }
+          }
+        } catch (_) {}
       }
     }
     hasError(res);
     return res;
   }
 
-  Future<Response> _postDalvik(Map<String, dynamic> body) {
+  Future<Response> _postDalvik(Map<String, dynamic> body) async {
+    if (!Platform.isLinux && cfPort == 0) {
+      await webviewServer();
+    }
     return client.post(
       Uri.parse("$androidProxyServer/dalvik"),
       body: jsonEncode(body),
