@@ -171,7 +171,7 @@ const MangaSchema = CollectionSchema(
   getId: _mangaGetId,
   getLinks: _mangaGetLinks,
   attach: _mangaAttach,
-  version: '3.3.2',
+  version: Isar.version,
 );
 
 int _mangaEstimateSize(

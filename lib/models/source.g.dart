@@ -200,7 +200,7 @@ const SourceSchema = CollectionSchema(
   getId: _sourceGetId,
   getLinks: _sourceGetLinks,
   attach: _sourceAttach,
-  version: '3.3.2',
+  version: Isar.version,
 );
 
 int _sourceEstimateSize(

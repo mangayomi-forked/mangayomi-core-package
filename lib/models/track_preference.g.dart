@@ -53,7 +53,7 @@ const TrackPreferenceSchema = CollectionSchema(
   getId: _trackPreferenceGetId,
   getLinks: _trackPreferenceGetLinks,
   attach: _trackPreferenceAttach,
-  version: '3.3.2',
+  version: Isar.version,
 );
 
 int _trackPreferenceEstimateSize(

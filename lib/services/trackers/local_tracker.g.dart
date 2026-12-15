@@ -144,7 +144,7 @@ abstract class _$LocalTracker extends $Notifier<void> {
   });
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -162,5 +162,6 @@ abstract class _$LocalTracker extends $Notifier<void> {
         widgetRef: _$args.widgetRef,
       ),
     );
+    return null;
   }
 }

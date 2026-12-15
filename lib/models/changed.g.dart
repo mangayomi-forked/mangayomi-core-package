@@ -45,7 +45,7 @@ const ChangedPartSchema = CollectionSchema(
   getId: _changedPartGetId,
   getLinks: _changedPartGetLinks,
   attach: _changedPartAttach,
-  version: '3.3.2',
+  version: Isar.version,
 );
 
 int _changedPartEstimateSize(

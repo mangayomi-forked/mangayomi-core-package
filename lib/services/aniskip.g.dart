@@ -46,7 +46,7 @@ abstract class _$AniSkip extends $Notifier<void> {
   void build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -57,5 +57,6 @@ abstract class _$AniSkip extends $Notifier<void> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }

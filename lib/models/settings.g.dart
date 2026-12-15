@@ -1428,7 +1428,7 @@ const SettingsSchema = CollectionSchema(
   getId: _settingsGetId,
   getLinks: _settingsGetLinks,
   attach: _settingsAttach,
-  version: '3.3.2',
+  version: Isar.version,
 );
 
 int _settingsEstimateSize(

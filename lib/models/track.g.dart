@@ -130,7 +130,7 @@ const TrackSchema = CollectionSchema(
   getId: _trackGetId,
   getLinks: _trackGetLinks,
   attach: _trackAttach,
-  version: '3.3.2',
+  version: Isar.version,
 );
 
 int _trackEstimateSize(

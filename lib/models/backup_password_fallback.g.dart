@@ -37,7 +37,7 @@ const BackupPasswordFallbackSchema = CollectionSchema(
   getId: _backupPasswordFallbackGetId,
   getLinks: _backupPasswordFallbackGetLinks,
   attach: _backupPasswordFallbackAttach,
-  version: '3.3.2',
+  version: Isar.version,
 );
 
 int _backupPasswordFallbackEstimateSize(

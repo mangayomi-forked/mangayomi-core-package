@@ -78,7 +78,7 @@ const UpdateSchema = CollectionSchema(
   getId: _updateGetId,
   getLinks: _updateGetLinks,
   attach: _updateAttach,
-  version: '3.3.2',
+  version: Isar.version,
 );
 
 int _updateEstimateSize(

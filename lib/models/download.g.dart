@@ -69,7 +69,7 @@ const DownloadSchema = CollectionSchema(
   getId: _downloadGetId,
   getLinks: _downloadGetLinks,
   attach: _downloadAttach,
-  version: '3.3.2',
+  version: Isar.version,
 );
 
 int _downloadEstimateSize(

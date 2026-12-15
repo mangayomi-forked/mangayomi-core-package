@@ -40,7 +40,7 @@ const TrackerLibraryCacheSchema = CollectionSchema(
   getId: _trackerLibraryCacheGetId,
   getLinks: _trackerLibraryCacheGetLinks,
   attach: _trackerLibraryCacheAttach,
-  version: '3.3.2',
+  version: Isar.version,
 );
 
 int _trackerLibraryCacheEstimateSize(
