@@ -12,8 +12,9 @@ import 'package:mangayomi_core/services/http/m_client.dart';
 import 'package:mangayomi_core/services/isolate_service.dart';
 import 'package:mangayomi_core/services/extension_store_service.dart';
 import 'package:mangayomi_core/services/extension_update.dart';
-import 'package:mangayomi_core/utils/app_version.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:mangayomi_core/utils/log/logger.dart';
+import 'package:mangayomi_core/utils/error_toast.dart';
 
 /// The extensions [repo] lists for [itemType] that this version of the app
 /// can run.
@@ -37,6 +38,8 @@ Future<List<Source>> fetchRepoSources({
     }
   }
 
+  final info = await PackageInfo.fromPlatform();
+
   List<Source> sourceList = [];
 
   // Try parsing with ExtensionStoreService (.pb, NetworkExtensionStore JSON, or legacy min.json)
@@ -50,7 +53,7 @@ Future<List<Source>> fetchRepoSources({
                   source.sourceCodeLanguage == SourceCodeLanguage.lnreader ||
                   source.appMinVerReq == null ||
                   source.appMinVerReq!.isEmpty ||
-                  compareVersions(appVersion, source.appMinVerReq!) > -1),
+                  compareVersions(info.version, source.appMinVerReq!) > -1),
         )
         .toList();
   } else {
@@ -105,7 +108,7 @@ Future<List<Source>> fetchRepoSources({
                     source.itemType == itemType &&
                     (source.appMinVerReq == null ||
                         source.appMinVerReq!.isEmpty ||
-                        compareVersions(appVersion, source.appMinVerReq!) >
+                        compareVersions(info.version, source.appMinVerReq!) >
                             -1),
               )
               .toList();
@@ -138,10 +141,38 @@ Future<void> recordRepoSources(
   await checkIfSourceIsObsolete(sourceList, repo, itemType);
 }
 
+/// Removes the extensions offered by repositories no longer in [repos] and
+/// never installed: a download button for an extension nothing offers any
+/// more.
+///
+/// Removing a repository from its screen drops its listings, but a
+/// repository removed otherwise (a restored backup, a sync, a version
+/// before that) or whose address was written slightly differently left
+/// them in the extensions list for good, and refreshing never took them
+/// out. [offeredIds] are the extensions the repositories just read list: a
+/// listing one of them still offers is kept, whatever repository it was
+/// first recorded with. Installed extensions are always kept.
+Future<void> removeListingsOfRemovedRepos({
+  required List<Repo> repos,
+  required Set<int> offeredIds,
+  required ItemType itemType,
+}) async {
+  final orphans = (await sourceRepository.getNonLocalByItemType(itemType))
+      .where(
+        (s) =>
+            !(s.isAdded ?? false) &&
+            !offeredIds.contains(s.id) &&
+            !repos.any((r) => isSameRepo(r, s.repo)),
+      )
+      .map((s) => s.id!)
+      .toList();
+  if (orphans.isNotEmpty) await sourceRepository.deleteAll(orphans);
+}
+
 /// Points extensions installed from an address [repos] no longer has at the
 /// repository it moved to. Only the old address itself is believed: it names
-/// its replacement (its index's redirect), which a repository merely wearing
-/// the same name cannot do.
+/// its replacement ([resolveIndexUrl], by default following its index's
+/// redirect), which a repository merely wearing the same name cannot do.
 Future<void> followMovedRepos({
   required List<Repo> repos,
   required Map<int, List<ExtensionOffer>> offers,
@@ -229,9 +260,9 @@ Future<void> applyExtensionUpdates({
 }
 
 /// Updates or reinstalls the installed [installed] from the repository its
-/// update was found in, installing exactly that repository's build. Says
-/// whether anything was installed; when the repository no longer has anything
-/// newer, the update is taken back.
+/// update was found in ([reposForUpdate]), installing exactly that
+/// repository's build. Says whether anything was installed; when the
+/// repository no longer has anything newer, the update is taken back.
 Future<bool> installExtensionUpdate({
   required Source installed,
   required List<Repo> repos,
@@ -270,47 +301,6 @@ Future<bool> installExtensionUpdate({
       ..updateRepo = null,
   );
   return false;
-}
-
-/// Whether [a] and [b] are the same repository, by the index they are read
-/// from, spelled as the list of repositories tells them apart. A repository
-/// without one is nobody's.
-bool isSameRepo(Repo? a, Repo? b) {
-  final key = _indexKey(a);
-  return key.isNotEmpty && key == _indexKey(b);
-}
-
-String _indexKey(Repo? repo) {
-  final url = (repo?.jsonUrl ?? '').trim().toLowerCase();
-  return url.endsWith('/') ? url.substring(0, url.length - 1) : url;
-}
-
-/// Removes the extensions offered by repositories no longer in [repos] and
-/// never installed: a download button for an extension nothing offers any
-/// more.
-///
-/// Removing a repository from its screen drops its listings, but a
-/// repository removed otherwise (a restored backup, a sync, a version
-/// before that) or whose address was written slightly differently left
-/// them in the extensions list for good, and refreshing never took them
-/// out. [offeredIds] are the extensions the repositories just read list: a
-/// listing one of them still offers is kept, whatever repository it was
-/// first recorded with. Installed extensions are always kept.
-Future<void> removeListingsOfRemovedRepos({
-  required List<Repo> repos,
-  required Set<int> offeredIds,
-  required ItemType itemType,
-}) async {
-  final orphans = (await sourceRepository.getNonLocalByItemType(itemType))
-      .where(
-        (s) =>
-            !(s.isAdded ?? false) &&
-            !offeredIds.contains(s.id) &&
-            !repos.any((r) => isSameRepo(r, s.repo)),
-      )
-      .map((s) => s.id!)
-      .toList();
-  if (orphans.isNotEmpty) await sourceRepository.deleteAll(orphans);
 }
 
 Future<void> updateSource(
@@ -361,8 +351,9 @@ Future<void> updateSource(
     );
   }
 
-  final existing =
-      source.id != null ? sourceRepository.getById(source.id!) : null;
+  final existing = source.id != null
+      ? sourceRepository.getById(source.id!)
+      : null;
   final updatedSource = Source()
     ..headers = jsonEncode(headers)
     ..supportLatest = supportLatest
@@ -563,7 +554,13 @@ Future<Map<String, String>> fetchHeadersDalvik(
       headers[data[i].toString()] = data[i + 1].toString();
     }
     return headers;
-  } catch (_) {
+  } catch (error, stackTrace) {
+    recordError(
+      error,
+      stack: stackTrace,
+      source: 'fetch_sources_list',
+      detail: _describeSource(source),
+    );
     return {};
   }
 }
@@ -586,7 +583,13 @@ Future<bool> fetchSupportLatestDalvik(
     );
     if (res.statusCode != 200) return false;
     return res.body.trim() == "true";
-  } catch (_) {
+  } catch (error, stackTrace) {
+    recordError(
+      error,
+      stack: stackTrace,
+      source: 'fetch_sources_list',
+      detail: _describeSource(source),
+    );
     return false;
   }
 }
@@ -612,10 +615,19 @@ Future<FilterList?> fetchFilterListDalvik(
     if (data is! List) return null;
 
     return FilterList(filtersFromJson(data));
-  } catch (_) {
+  } catch (error, stackTrace) {
+    recordError(
+      error,
+      stack: stackTrace,
+      source: 'fetch_sources_list',
+      detail: _describeSource(source),
+    );
     return null;
   }
 }
+
+String _describeSource(Source source) =>
+    'Source: ${source.name} (${source.lang}, ${source.sourceCodeLanguage.name})';
 
 SelectFilterOption? _selectOption(dynamic e) {
   final value = e is Map ? e['value'] : e;
@@ -737,7 +749,13 @@ Future<List<SourcePreference>?> fetchPreferencesDalvik(
             ..sourceId = source.id,
         )
         .toList();
-  } catch (_) {
+  } catch (error, stackTrace) {
+    recordError(
+      error,
+      stack: stackTrace,
+      source: 'fetch_sources_list',
+      detail: _describeSource(source),
+    );
     return null;
   }
 }

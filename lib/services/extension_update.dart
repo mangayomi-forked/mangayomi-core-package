@@ -10,6 +10,19 @@ class ExtensionOffer {
   final Source listing;
 }
 
+/// Whether [a] and [b] are the same repository, by the index they are read
+/// from, spelled as the list of repositories tells them apart. A repository
+/// without one is nobody's.
+bool isSameRepo(Repo? a, Repo? b) {
+  final key = _indexKey(a);
+  return key.isNotEmpty && key == _indexKey(b);
+}
+
+String _indexKey(Repo? repo) {
+  final url = (repo?.jsonUrl ?? '').trim().toLowerCase();
+  return url.endsWith('/') ? url.substring(0, url.length - 1) : url;
+}
+
 /// The update to offer for [installed] among [offers], or null when none is
 /// newer than what is installed.
 ///

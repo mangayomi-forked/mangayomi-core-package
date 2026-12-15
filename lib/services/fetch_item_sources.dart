@@ -9,7 +9,7 @@ part 'fetch_item_sources.g.dart';
 
 /// Reads the extension repositories of [itemType], or acts on the one
 /// extension [id]: installs it, or installs the update the last read found
-/// for it.
+/// for it, from where it was found.
 @Riverpod(keepAlive: true)
 Future<void> fetchItemSourcesList(
   Ref ref, {
@@ -57,8 +57,8 @@ Future<void> fetchItemSourcesList(
     return;
   }
 
-  // Every repository is read before any update is chosen, so an extension is
-  // not updated by whichever repository happened to be read last.
+  // Every repository is read before any update is chosen, so the choice is
+  // made among all of them rather than by whichever was read first.
   final offers = <int, List<ExtensionOffer>>{};
   final readRepos = <String>{};
   for (final repo in repos) {
