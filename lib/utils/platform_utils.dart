@@ -153,15 +153,21 @@ EdgeInsets tvOverscanHorizontalInsets(BuildContext context) =>
 /// - the floating nav bar of the shell, which sets `extendBody` so the
 ///   Scaffold reports the bar's height here, with a little room above it.
 ///
+/// [systemBar] keeps the room for the system's navigation bar even when the
+/// floating bar is off; without it that room only exists for the floating bar
+/// (the older app's layout).
+///
 /// Where a Scaffold's bottom bar already took that room, the padding here is
 /// zero and so is this.
-EdgeInsets pageBottomInsets(BuildContext context) => EdgeInsets.only(
-  bottom:
-      MediaQuery.paddingOf(context).bottom +
-      (FloatingNavigationScope.enabledOf(context) ? 8 : 0),
-);
+EdgeInsets pageBottomInsets(BuildContext context, {bool systemBar = false}) {
+  final floating = FloatingNavigationScope.enabledOf(context);
+  if (!floating && !systemBar) return EdgeInsets.zero;
+  return EdgeInsets.only(
+    bottom: MediaQuery.paddingOf(context).bottom + (floating ? 8 : 0),
+  );
+}
 
 /// The padding of a page's scroll view: [tvPageInsets] at the sides, and
-/// [pageBottomInsets] below the last row.
+/// [pageBottomInsets] below the last row, always leaving the system bar room.
 EdgeInsets pageInsets(BuildContext context) =>
-    tvPageInsets + pageBottomInsets(context);
+    tvPageInsets + pageBottomInsets(context, systemBar: true);
