@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:mangayomi_core/utils/platform_utils.dart';
-import 'package:window_manager/window_manager.dart';
 
 /// Whether a screen may switch the window to fullscreen by itself, as the
 /// reader and the player do as they open when their setting asks for it.
@@ -17,13 +16,3 @@ void restoreSystemUI() => SystemChrome.setEnabledSystemUIMode(
   SystemUiMode.manual,
   overlays: SystemUiOverlay.values,
 );
-
-Future<bool> setFullScreen({bool? value}) async {
-  if (value != null) {
-    await windowManager.setFullScreen(value);
-    return value;
-  }
-  final isFullScreen = await windowManager.isFullScreen();
-  await windowManager.setFullScreen(!isFullScreen);
-  return !isFullScreen;
-}
