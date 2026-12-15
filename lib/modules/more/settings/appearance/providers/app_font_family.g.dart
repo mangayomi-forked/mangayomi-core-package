@@ -68,7 +68,7 @@ abstract class _$AppFontFamily extends $Notifier<(String?, String?)> {
   (String?, String?) build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<(String?, String?), (String?, String?)>;
     final element =
         ref.element
@@ -79,5 +79,6 @@ abstract class _$AppFontFamily extends $Notifier<(String?, String?)> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }

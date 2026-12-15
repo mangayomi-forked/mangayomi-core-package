@@ -74,7 +74,7 @@ abstract class _$FlexSchemeColorState
   (FlexSchemeColor, int) build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref =
         this.ref as $Ref<(FlexSchemeColor, int), (FlexSchemeColor, int)>;
     final element =
@@ -86,5 +86,6 @@ abstract class _$FlexSchemeColorState
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }

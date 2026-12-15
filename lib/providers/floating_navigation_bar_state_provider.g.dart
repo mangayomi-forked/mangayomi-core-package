@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'pure_black_dark_mode_state_provider.dart';
+part of 'floating_navigation_bar_state_provider.dart';
 
 // **************************************************************************
 // RiverpodGenerator
@@ -9,28 +9,29 @@ part of 'pure_black_dark_mode_state_provider.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
-@ProviderFor(PureBlackDarkModeState)
-final pureBlackDarkModeStateProvider = PureBlackDarkModeStateProvider._();
+@ProviderFor(FloatingNavigationBarState)
+final floatingNavigationBarStateProvider =
+    FloatingNavigationBarStateProvider._();
 
-final class PureBlackDarkModeStateProvider
-    extends $NotifierProvider<PureBlackDarkModeState, bool> {
-  PureBlackDarkModeStateProvider._()
+final class FloatingNavigationBarStateProvider
+    extends $NotifierProvider<FloatingNavigationBarState, bool> {
+  FloatingNavigationBarStateProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'pureBlackDarkModeStateProvider',
+        name: r'floatingNavigationBarStateProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$pureBlackDarkModeStateHash();
+  String debugGetCreateSourceHash() => _$floatingNavigationBarStateHash();
 
   @$internal
   @override
-  PureBlackDarkModeState create() => PureBlackDarkModeState();
+  FloatingNavigationBarState create() => FloatingNavigationBarState();
 
   /// {@macro riverpod.override_with_value}
   Override overrideWithValue(bool value) {
@@ -41,14 +42,14 @@ final class PureBlackDarkModeStateProvider
   }
 }
 
-String _$pureBlackDarkModeStateHash() =>
-    r'e7b45612086e6265d3c1ad464845b122c3f46fb0';
+String _$floatingNavigationBarStateHash() =>
+    r'1ec648eceb23e02cdae4bc6861ee0b5ec8629670';
 
-abstract class _$PureBlackDarkModeState extends $Notifier<bool> {
+abstract class _$FloatingNavigationBarState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -59,5 +60,6 @@ abstract class _$PureBlackDarkModeState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }

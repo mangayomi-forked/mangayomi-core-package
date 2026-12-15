@@ -97,7 +97,7 @@ abstract class _$DateFormatState extends $Notifier<String> {
   String build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<String, String>;
     final element =
         ref.element
@@ -108,6 +108,7 @@ abstract class _$DateFormatState extends $Notifier<String> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }
 
@@ -150,7 +151,7 @@ abstract class _$RelativeTimesTampsState extends $Notifier<int> {
   int build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -161,5 +162,6 @@ abstract class _$RelativeTimesTampsState extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }

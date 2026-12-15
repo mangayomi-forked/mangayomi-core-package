@@ -47,7 +47,7 @@ abstract class _$ThemeModeState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -58,6 +58,7 @@ abstract class _$ThemeModeState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }
 
@@ -100,7 +101,7 @@ abstract class _$FollowSystemThemeState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -111,5 +112,6 @@ abstract class _$FollowSystemThemeState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }
