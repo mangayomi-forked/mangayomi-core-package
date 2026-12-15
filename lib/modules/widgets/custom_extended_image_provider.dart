@@ -127,6 +127,47 @@ class CustomExtendedNetworkImageProvider
   /// Deduplication map for in-flight image downloads to prevent multiple concurrent HTTP GET requests for the same URL
   static final Map<String, Future<Uint8List?>> _inFlightRequests = {};
 
+  /// When each recently failed bounded image may be asked for again. A
+  /// failed image is dropped from the image cache, so every rebuild of a
+  /// tile showing it would otherwise start another round of attempts at a
+  /// host that does not answer, the tile empty all the while.
+  static final Map<String, DateTime> _failedUntil = {};
+  static const Duration _failureMemo = Duration(minutes: 2);
+
+  /// Normalizes loopback proxy URLs (`http://127.0.0.1:<port>/image/<token>`)
+  /// by stripping the dynamic port so deterministic proxy tokens hit the same
+  /// disk cache entry across app restarts.
+  static String normalizeCacheUrl(String rawUrl) {
+    final uri = Uri.tryParse(rawUrl);
+    if (uri != null &&
+        (uri.host == '127.0.0.1' ||
+            uri.host == 'localhost' ||
+            uri.host == '::1') &&
+        uri.path.startsWith('/image/')) {
+      return 'http://127.0.0.1${uri.path}${uri.hasQuery ? '?${uri.query}' : ''}';
+    }
+    return rawUrl;
+  }
+
+  /// The file [url] was downloaded to by a provider caching under
+  /// [imageCacheFolderName], or null while it is not there.
+  ///
+  /// The provider's own place and name: the reader looking it up elsewhere,
+  /// or under the raw url when the provider strips a loopback proxy's port,
+  /// never found it, and so the page was decoded and encoded again.
+  static Future<File?> findCachedFile(
+    String url,
+    String? imageCacheFolderName,
+  ) async {
+    final directory = await StorageProvider().getCacheDirectory(
+      imageCacheFolderName,
+    );
+    final file = File(
+      join(directory.path, keyToMd5(normalizeCacheUrl(url.trim()))),
+    );
+    return await file.exists() ? file : null;
+  }
+
   /// Decode Base64 or URL-encoded data URI (e.g. data:image/gif;base64,...)
   static Uint8List? tryDecodeDataUri(String url) {
     if (!url.startsWith('data:')) return null;
@@ -177,7 +218,8 @@ class CustomExtendedNetworkImageProvider
   @override
   final bool cacheRawData;
 
-  /// The time limit to request image
+  /// How long one attempt may wait for the server's answer; unbounded when
+  /// null.
   @override
   final Duration? timeLimit;
 
@@ -271,7 +313,7 @@ class CustomExtendedNetworkImageProvider
     ImageConfiguration configuration = ImageConfiguration.empty,
     bool includeLive = true,
   }) async {
-    final String md5Key = cacheKey ?? keyToMd5(url);
+    final String md5Key = cacheKey ?? keyToMd5(normalizeCacheUrl(url));
     try {
       final Directory cacheImagesDirectory = await StorageProvider()
           .createCacheDirectory(imageCacheFolderName);
@@ -320,7 +362,16 @@ class CustomExtendedNetworkImageProvider
       }
     }
 
-    final String md5Key = cacheKey ?? keyToMd5(key.url);
+    final String md5Key = cacheKey ?? keyToMd5(normalizeCacheUrl(key.url));
+    final failedUntil = _failedUntil[md5Key];
+    if (failedUntil != null) {
+      if (DateTime.now().isBefore(failedUntil)) {
+        return Future<ui.Codec>.error(
+          StateError('Failed to load $url recently; not retried yet.'),
+        );
+      }
+      _failedUntil.remove(md5Key);
+    }
     ui.Codec? result;
     // Kept so the final error, if any, says why instead of just "failed" —
     // both attempts below were previously swallowing the real exception.
@@ -339,7 +390,12 @@ class CustomExtendedNetworkImageProvider
       }
     }
 
-    if (result == null) {
+    // Without a cache file the cache path has already asked the network,
+    // and a failed download comes back as null rather than an error: asking
+    // again would only make a dead host take twice as long to give up. The
+    // network is tried here when there is no cache, or when the cache path
+    // itself failed (an unreadable file, a corrupt image).
+    if (result == null && (!cache || lastError != null)) {
       try {
         final Uint8List? data = await _loadNetworkWithDeduplication(
           key,
@@ -359,6 +415,9 @@ class CustomExtendedNetworkImageProvider
 
     //Failed to load
     if (result == null) {
+      if (timeLimit != null) {
+        _failedUntil[md5Key] = DateTime.now().add(_failureMemo);
+      }
       //result = await ui.instantiateImageCodec(kTransparentImage);
       return Future<ui.Codec>.error(
         StateError(
@@ -548,9 +607,13 @@ class CustomExtendedNetworkImageProvider
     int attempt = 0;
     while (attempt < retries) {
       try {
+        // Bounded when a limit is set: a host that never answers otherwise
+        // holds the image in its loading state for as long as the system's
+        // own connection timeout, once per attempt.
+        final response = _getResponse(resolved);
         return await CancellationTokenSource.register(
           cancelToken,
-          _getResponse(resolved),
+          timeLimit == null ? response : response.timeout(timeLimit!),
         );
       } catch (e) {
         attempt++;
@@ -625,7 +688,7 @@ class CustomExtendedNetworkImageProvider
       return tryDecodeDataUri(url);
     }
 
-    final String uId = cacheKey ?? keyToMd5(url);
+    final String uId = cacheKey ?? keyToMd5(normalizeCacheUrl(url));
 
     if (cache) {
       return await _loadCache(this, chunkEvents, uId);

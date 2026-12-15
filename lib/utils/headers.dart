@@ -5,6 +5,7 @@ import 'package:mangayomi_core/eval/http_response_extensions.dart';
 import 'package:mangayomi_core/eval/lib.dart';
 import 'package:mangayomi_core/modules/more/settings/general/providers/general_state_provider.dart';
 import 'package:mangayomi_core/models/source.dart';
+import 'package:mangayomi_core/utils/error_toast.dart';
 import 'package:mangayomi_core/utils/utils.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -40,15 +41,29 @@ Map<String, String> headers(
       '${mSource.id}|${mSource.version}|${mSource.sourceCode?.hashCode}|$androidProxyServer';
   final base = _sourceHeadersCache.putIfAbsent(cacheKey, () {
     final headers = <String, String>{};
-    final fromSource = mSource.headers;
-    if (fromSource != null && fromSource.isNotEmpty) {
-      headers.addAll((jsonDecode(fromSource) as Map).toMapStringString!);
-    }
-    final service = getExtensionService(mSource, androidProxyServer);
+    // A source whose code will not run (empty, broken, half installed) has
+    // no headers of its own, but its covers still load: before, the error
+    // reached every cover of it, and the calendar failed to build.
     try {
-      headers.addAll(service.getHeaders());
-    } finally {
-      service.dispose();
+      final fromSource = mSource.headers;
+      if (fromSource != null && fromSource.isNotEmpty) {
+        headers.addAll((jsonDecode(fromSource) as Map).toMapStringString!);
+      }
+      final service = getExtensionService(mSource, androidProxyServer);
+      try {
+        headers.addAll(service.getHeaders());
+      } finally {
+        service.dispose();
+      }
+    } catch (e, stack) {
+      // A source whose code will not run has no headers of its own; keep the
+      // covers loading and record what failed instead of throwing.
+      recordError(
+        e,
+        stack: stack,
+        source: 'headers',
+        detail: '${mSource.name} (${mSource.lang})',
+      );
     }
     return headers;
   });

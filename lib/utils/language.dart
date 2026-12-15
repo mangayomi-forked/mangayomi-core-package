@@ -1,3 +1,16 @@
+import 'package:flutter/widgets.dart';
+
+/// [completeLanguageName] for the interface: a language under its own name
+/// ("Français"), and the sources that cover them all in the app's language,
+/// where "All" stood in English for everyone.
+///
+/// The localized label for "all" arrives with the newer translations; until
+/// the old core copy has that key, fall back to the English wording.
+String languageName(BuildContext context, String lang) =>
+    lang.trim().toLowerCase() == 'all'
+    ? 'All languages'
+    : completeLanguageName(lang);
+
 String completeLanguageName(String lang) {
   lang = lang.toLowerCase();
   for (var element in languagesMap.entries) {

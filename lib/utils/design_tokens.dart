@@ -42,6 +42,10 @@ abstract final class Alphas {
   /// because disabled text has a contrast floor to clear and 0.5 does not
   /// clear it against every palette.
   static const double disabled = 0.38;
+
+  /// A reader's chrome over the page: opaque enough to read on any page,
+  /// sheer enough that the page stays present behind it.
+  static const double chrome = 0.92;
 }
 
 /// Covers are 2:3. Every source ships them at some approximation of it, so the
