@@ -1131,6 +1131,7 @@
   "video_filter_gamma": "Gamma",
   "video_filter_hue": "Hue",
   "volume": "Volume",
+  "system_volume_unavailable": "System volume control is unavailable on this system.",
   "contrast": "Contrast",
   "saturation": "Saturation",
   "navigation_layout": "Navigation layout",

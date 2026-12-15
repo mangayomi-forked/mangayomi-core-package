@@ -2779,6 +2779,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get volume => 'Громкость';
 
   @override
+  String get system_volume_unavailable =>
+      'System volume control is unavailable on this system.';
+
+  @override
   String get contrast => 'Контраст';
 
   @override

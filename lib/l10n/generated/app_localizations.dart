@@ -4980,6 +4980,12 @@ abstract class AppLocalizations {
   /// **'Volume'**
   String get volume;
 
+  /// No description provided for @system_volume_unavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'System volume control is unavailable on this system.'**
+  String get system_volume_unavailable;
+
   /// No description provided for @contrast.
   ///
   /// In en, this message translates to:
