@@ -9,7 +9,6 @@ import 'package:crypto/crypto.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:mangayomi_core/modules/manga/reader/u_chap_data_preload.dart';
 import 'package:mangayomi_core/modules/widgets/custom_extended_image_provider.dart';
 import 'package:mangayomi_core/utils/constant.dart';
 import 'package:mangayomi_core/utils/downloaded_page_file.dart';
@@ -79,26 +78,29 @@ extension ImageProviderExtension on ImageProvider {
   }
 }
 
-extension UChapDataPreloadExtensions on UChapDataPreload {
+/// Works on the page model from core and on the newer app copy still waiting
+/// for the reader services to move: both expose the same fields.
+extension UChapDataPreloadExtensions on Object {
   Future<String?> get getLocalFilePath async {
-    if (isTransitionPage) return null;
-    if (resolvedFilePath != null) return resolvedFilePath;
-    if (localImagePath != null) {
+    final data = this as dynamic;
+    if (data.isTransitionPage == true) return null;
+    if (data.resolvedFilePath != null) return data.resolvedFilePath as String?;
+    if (data.localImagePath != null) {
       // Local image-folder page: this already IS a real file on disk, so
       // just hand back its path directly rather than reading it into memory
       // and writing it back out to a temp file for no reason.
-      return localImagePath;
+      return data.localImagePath as String?;
     }
-    if (archiveImage != null) {
+    if (data.archiveImage != null) {
       final sourceKey = [
-        chapter?.id?.toString(),
-        chapter?.archivePath,
-        directory?.path,
-        chapter?.url,
+        data.chapter?.id?.toString(),
+        data.chapter?.archivePath,
+        data.directory?.path,
+        data.chapter?.url,
       ].whereType<String>().where((value) => value.isNotEmpty).join('|');
       final baseName =
-          'mangayomi_archive_${keyToMd5(sourceKey)}_${index ?? pageIndex}';
-      final bytes = archiveImage!;
+          'mangayomi_archive_${keyToMd5(sourceKey)}_${data.index ?? data.pageIndex}';
+      final bytes = data.archiveImage!;
       final tempFile = await cacheImageBytesToTempFile(
         tempDir: Directory.systemTemp,
         baseName: baseName,
@@ -107,11 +109,14 @@ extension UChapDataPreloadExtensions on UChapDataPreload {
       );
       return tempFile.path;
     }
-    if (isLocale == true && directory != null && index != null) {
-      return (await findDownloadedPageFileAsync(directory!, index!))?.path;
+    if (data.isLocale == true && data.directory != null && data.index != null) {
+      return (await findDownloadedPageFileAsync(
+        data.directory!,
+        data.index!,
+      ))?.path;
     }
-    if (pageUrl != null) {
-      final cachedImage = await _getCachedImageFile(pageUrl!.url);
+    if (data.pageUrl != null) {
+      final cachedImage = await _getCachedImageFile(data.pageUrl!.url);
       if (cachedImage != null) {
         return cachedImage.path;
       }
@@ -120,21 +125,25 @@ extension UChapDataPreloadExtensions on UChapDataPreload {
   }
 
   Future<Uint8List?> get getImageBytes async {
+    final data = this as dynamic;
     Uint8List? imageBytes;
-    if (archiveImage != null) {
-      imageBytes = archiveImage;
-    } else if (localImagePath != null) {
-      imageBytes = await File(localImagePath!).readAsBytes();
-    } else if (isLocale == true && directory != null && index != null) {
-      final file = await findDownloadedPageFileAsync(directory!, index!);
+    if (data.archiveImage != null) {
+      imageBytes = data.archiveImage;
+    } else if (data.localImagePath != null) {
+      imageBytes = await File(data.localImagePath!).readAsBytes();
+    } else if (data.isLocale == true && data.directory != null && data.index != null) {
+      final file = await findDownloadedPageFileAsync(
+        data.directory!,
+        data.index!,
+      );
       imageBytes = await file?.readAsBytes();
     } else {
       File? cachedImage;
-      if (pageUrl != null) {
-        cachedImage = await _getCachedImageFile(pageUrl!.url);
+      if (data.pageUrl != null) {
+        cachedImage = await _getCachedImageFile(data.pageUrl!.url);
         if (cachedImage == null) {
           await Future.delayed(const Duration(seconds: 3));
-          cachedImage = await _getCachedImageFile(pageUrl!.url);
+          cachedImage = await _getCachedImageFile(data.pageUrl!.url);
         }
       }
       imageBytes = await cachedImage?.readAsBytes();
@@ -146,7 +155,7 @@ extension UChapDataPreloadExtensions on UChapDataPreload {
     WidgetRef ref,
     bool showCloudFlareError,
   ) {
-    final data = this;
+    final data = this as dynamic;
 
     if (data.isTransitionPage) {
       return const AssetImage(transparentAsset) as ImageProvider<Object>;
@@ -181,7 +190,8 @@ extension UChapDataPreloadExtensions on UChapDataPreload {
             showCloudFlareError: showCloudFlareError,
             imageCacheFolderName: "cacheimagemanga",
             headers: {
-              ...data.pageUrl!.headers ?? {},
+              ...(data.pageUrl!.headers as Map<String, String>? ??
+                  const <String, String>{}),
               if (ref.context.mounted)
                 ...ref.watch(
                   headersProvider(
