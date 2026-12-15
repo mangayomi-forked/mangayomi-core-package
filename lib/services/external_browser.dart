@@ -37,8 +37,12 @@ class ExternalBrowser {
 
   /// Persists [id] as the browser to open external links with. An empty string
   /// means the system default.
+  ///
+  /// A local-state write: which browsers are installed is a property of this
+  /// machine, so the choice must not be treated as a settings change that
+  /// travels to another device.
   static void save(String id) {
-    settingsRepository.update((s) => s.externalBrowser = id);
+    settingsRepository.updateLocalState((s) => s.externalBrowser = id);
   }
 
   // --- installed browsers -------------------------------------------------
