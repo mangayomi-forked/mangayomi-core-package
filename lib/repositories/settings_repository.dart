@@ -4,6 +4,7 @@ import 'package:isar_community/isar.dart';
 import 'package:mangayomi_core/database/isar.dart';
 import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi_core/repositories/db_write_queue.dart';
+import 'package:mangayomi_core/utils/error_toast.dart';
 
 class SettingsRepository {
   Settings get current => isar.settings.getSync(227)!;
@@ -11,7 +12,8 @@ class SettingsRepository {
   Settings? get currentOrNull {
     try {
       return isar.settings.getSync(227);
-    } catch (_) {
+    } catch (error, stackTrace) {
+      recordError(error, stack: stackTrace, source: 'settings_repository');
       return null;
     }
   }
@@ -38,9 +40,9 @@ class SettingsRepository {
     });
   });
 
-  /// Writes device state (when a screen was last seen, which category a
-  /// library was left on) that is not a preference: saved without touching
-  /// updatedAt, so it stays out of sync and out of backup diffs.
+  // Like update(), but leaves updatedAt alone: for app state this device keeps
+  // (when Updates was last seen), which is not a settings change and must not
+  // make this device's settings win the next sync.
   Future<void> updateLocalState(void Function(Settings s) mutate) =>
       dbWriteQueue.run(() {
         isar.writeTxnSync(() {
