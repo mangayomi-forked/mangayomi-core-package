@@ -9,8 +9,8 @@ import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/track.dart';
 import 'package:mangayomi_core/models/track_preference.dart';
 import 'package:mangayomi_core/models/track_search.dart';
-import 'package:mangayomi_core/modules/more/settings/track/myanimelist/model.dart';
-import 'package:mangayomi_core/modules/more/settings/track/providers/track_providers.dart';
+import 'package:mangayomi_core/models/oauth.dart';
+import 'package:mangayomi_core/providers/track_providers.dart';
 import 'package:mangayomi_core/services/http/m_client.dart';
 import 'package:mangayomi_core/utils/log/logger.dart';
 
@@ -19,6 +19,7 @@ import 'expiring_oauth_tracker.dart';
 import 'tracker_account.dart';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:mangayomi_core/utils/error_toast.dart';
 part 'myanimelist.g.dart';
 
 @riverpod
@@ -66,7 +67,8 @@ class MyAnimeList extends _$MyAnimeList
       _saveOAuth(username, oAuth);
 
       return true;
-    } catch (_) {
+    } catch (error, stackTrace) {
+      recordError(error, stack: stackTrace, source: 'myanimelist');
       return false;
     }
   }

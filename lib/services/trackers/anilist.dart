@@ -11,8 +11,8 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:mangayomi_core/models/track_search.dart';
-import 'package:mangayomi_core/modules/more/settings/track/myanimelist/model.dart';
-import 'package:mangayomi_core/modules/more/settings/track/providers/track_providers.dart';
+import 'package:mangayomi_core/models/oauth.dart';
+import 'package:mangayomi_core/providers/track_providers.dart';
 import 'package:mangayomi_core/services/http/m_client.dart';
 import 'package:mangayomi_core/utils/localized_message.dart';
 import 'package:mangayomi_core/services/discovery/service_availability.dart';
@@ -21,6 +21,7 @@ import 'base_tracker.dart';
 import 'tracker_account.dart';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:mangayomi_core/utils/error_toast.dart';
 part 'anilist.g.dart';
 
 @riverpod
@@ -57,7 +58,6 @@ class Anilist extends _$Anilist implements BaseTracker {
         port: 43824,
         callbackUrlScheme: callbackUrlScheme,
       );
-
       final code = uri?.queryParameters['code'];
       if (code == null) return null;
       final response = await http.post(
@@ -90,7 +90,8 @@ class Anilist extends _$Anilist implements BaseTracker {
           );
 
       return true;
-    } catch (e) {
+    } catch (e, stackTrace) {
+      recordError(e, stack: stackTrace, source: 'anilist');
       return false;
     }
   }

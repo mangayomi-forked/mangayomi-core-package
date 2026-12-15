@@ -2,7 +2,7 @@ import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/track.dart';
 import 'package:mangayomi_core/models/track_preference.dart';
 import 'package:mangayomi_core/models/track_search.dart';
-import 'package:mangayomi_core/modules/more/settings/track/providers/track_providers.dart';
+import 'package:mangayomi_core/providers/track_providers.dart';
 import 'package:mangayomi_core/repositories/manga_repository.dart';
 import 'package:mangayomi_core/repositories/track_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -125,7 +125,7 @@ List<TrackStatus> localTrackStatuses(bool isManga) => [
 ];
 
 /// How many chapters or episodes a series has, as far as the device knows:
-/// the count once it is finished, and 0 - unknown - while it still runs,
+/// the count once it is finished, and 0 — unknown — while it still runs,
 /// so progress is not capped at what has come out so far.
 int localSeriesLength(Status status, int chapterCount) =>
     status == Status.completed || status == Status.publishingFinished

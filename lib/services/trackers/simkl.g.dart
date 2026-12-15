@@ -58,7 +58,7 @@ final class SimklProvider extends $NotifierProvider<Simkl, void> {
   }
 }
 
-String _$simklHash() => r'e1c4532bceebbbb861b585bdf965a29a6839962c';
+String _$simklHash() => r'2c89612d4b18e533ec3a59790d427e9f0beec535';
 
 final class SimklFamily extends $Family
     with
