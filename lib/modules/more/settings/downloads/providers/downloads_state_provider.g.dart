@@ -47,7 +47,7 @@ abstract class _$OnlyOnWifiState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -58,6 +58,7 @@ abstract class _$OnlyOnWifiState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }
 
@@ -100,7 +101,7 @@ abstract class _$SaveAsCBZArchiveState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -111,6 +112,7 @@ abstract class _$SaveAsCBZArchiveState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }
 
@@ -154,7 +156,7 @@ abstract class _$DeleteDownloadAfterReadingState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -165,6 +167,7 @@ abstract class _$DeleteDownloadAfterReadingState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }
 
@@ -207,7 +210,7 @@ abstract class _$DownloadLocationState extends $Notifier<(String, String)> {
   (String, String) build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<(String, String), (String, String)>;
     final element =
         ref.element
@@ -218,6 +221,7 @@ abstract class _$DownloadLocationState extends $Notifier<(String, String)> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }
 
@@ -260,7 +264,7 @@ abstract class _$ConcurrentDownloadsState extends $Notifier<int> {
   int build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -271,6 +275,7 @@ abstract class _$ConcurrentDownloadsState extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }
 
@@ -314,7 +319,7 @@ abstract class _$AllowConcurrentDownloadsState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -325,6 +330,7 @@ abstract class _$AllowConcurrentDownloadsState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }
 
@@ -368,7 +374,7 @@ abstract class _$AskDownloadDestinationState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -379,6 +385,7 @@ abstract class _$AskDownloadDestinationState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }
 
@@ -421,7 +428,7 @@ abstract class _$DownloadDelaySecondsState extends $Notifier<int> {
   int build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -432,6 +439,181 @@ abstract class _$DownloadDelaySecondsState extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
+  }
+}
+
+@ProviderFor(DownloadNewChaptersState)
+final downloadNewChaptersStateProvider = DownloadNewChaptersStateProvider._();
+
+final class DownloadNewChaptersStateProvider
+    extends $NotifierProvider<DownloadNewChaptersState, bool> {
+  DownloadNewChaptersStateProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'downloadNewChaptersStateProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$downloadNewChaptersStateHash();
+
+  @$internal
+  @override
+  DownloadNewChaptersState create() => DownloadNewChaptersState();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$downloadNewChaptersStateHash() =>
+    r'6e67678141fa810f6322570063a49ce7e5771f23';
+
+abstract class _$DownloadNewChaptersState extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  Null runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    element.handleCreate(ref, build);
+    return null;
+  }
+}
+
+@ProviderFor(DownloadNewChaptersCategoriesState)
+final downloadNewChaptersCategoriesStateProvider =
+    DownloadNewChaptersCategoriesStateProvider._();
+
+final class DownloadNewChaptersCategoriesStateProvider
+    extends $NotifierProvider<DownloadNewChaptersCategoriesState, List<int>> {
+  DownloadNewChaptersCategoriesStateProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'downloadNewChaptersCategoriesStateProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() =>
+      _$downloadNewChaptersCategoriesStateHash();
+
+  @$internal
+  @override
+  DownloadNewChaptersCategoriesState create() =>
+      DownloadNewChaptersCategoriesState();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<int> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<int>>(value),
+    );
+  }
+}
+
+String _$downloadNewChaptersCategoriesStateHash() =>
+    r'd63ef0fd5eaac72faed0b7964684798497c1398b';
+
+abstract class _$DownloadNewChaptersCategoriesState
+    extends $Notifier<List<int>> {
+  List<int> build();
+  @$mustCallSuper
+  @override
+  Null runBuild() {
+    final ref = this.ref as $Ref<List<int>, List<int>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<List<int>, List<int>>,
+              List<int>,
+              Object?,
+              Object?
+            >;
+    element.handleCreate(ref, build);
+    return null;
+  }
+}
+
+@ProviderFor(DownloadNewChaptersExcludedCategoriesState)
+final downloadNewChaptersExcludedCategoriesStateProvider =
+    DownloadNewChaptersExcludedCategoriesStateProvider._();
+
+final class DownloadNewChaptersExcludedCategoriesStateProvider
+    extends
+        $NotifierProvider<
+          DownloadNewChaptersExcludedCategoriesState,
+          List<int>
+        > {
+  DownloadNewChaptersExcludedCategoriesStateProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'downloadNewChaptersExcludedCategoriesStateProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() =>
+      _$downloadNewChaptersExcludedCategoriesStateHash();
+
+  @$internal
+  @override
+  DownloadNewChaptersExcludedCategoriesState create() =>
+      DownloadNewChaptersExcludedCategoriesState();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<int> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<int>>(value),
+    );
+  }
+}
+
+String _$downloadNewChaptersExcludedCategoriesStateHash() =>
+    r'996505753f12713da12a3f1ede83d67f21569647';
+
+abstract class _$DownloadNewChaptersExcludedCategoriesState
+    extends $Notifier<List<int>> {
+  List<int> build();
+  @$mustCallSuper
+  @override
+  Null runBuild() {
+    final ref = this.ref as $Ref<List<int>, List<int>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<List<int>, List<int>>,
+              List<int>,
+              Object?,
+              Object?
+            >;
+    element.handleCreate(ref, build);
+    return null;
   }
 }
 
@@ -469,13 +651,13 @@ final class DownloadAheadWhileReadingStateProvider
 }
 
 String _$downloadAheadWhileReadingStateHash() =>
-    r'0b5c41a3f8d94e2a6c17b0d3e5f7a9c1d2e3f4a5';
+    r'da8b086aaa57b932dbc22e84bdee6e68758304ae';
 
 abstract class _$DownloadAheadWhileReadingState extends $Notifier<int> {
   int build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -486,6 +668,7 @@ abstract class _$DownloadAheadWhileReadingState extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }
 
@@ -523,13 +706,13 @@ final class DeleteAfterReadingSlotStateProvider
 }
 
 String _$deleteAfterReadingSlotStateHash() =>
-    r'7c2e9b4d1a6f3e8c5b0d7a2f9e4c1b6d8a3f5e70';
+    r'5762da9084ef97325c1be9f1e319cda0e5369a2c';
 
 abstract class _$DeleteAfterReadingSlotState extends $Notifier<int> {
   int build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -540,6 +723,7 @@ abstract class _$DeleteAfterReadingSlotState extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }
 
@@ -579,13 +763,13 @@ final class DeleteBookmarkedAfterReadingStateProvider
 }
 
 String _$deleteBookmarkedAfterReadingStateHash() =>
-    r'3f8a1c6e9b2d5f7a0c4e8b1d6f3a9c2e5b7d0f81';
+    r'94a780a2800b4d0c9069f2e44e975b7c8ae549f6';
 
 abstract class _$DeleteBookmarkedAfterReadingState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -596,5 +780,6 @@ abstract class _$DeleteBookmarkedAfterReadingState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }

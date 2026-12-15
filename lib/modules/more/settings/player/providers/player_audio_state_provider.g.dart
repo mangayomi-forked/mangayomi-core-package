@@ -48,7 +48,7 @@ abstract class _$AudioPreferredLangState extends $Notifier<String> {
   String build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<String, String>;
     final element =
         ref.element
@@ -59,6 +59,7 @@ abstract class _$AudioPreferredLangState extends $Notifier<String> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }
 
@@ -102,7 +103,7 @@ abstract class _$EnableAudioPitchCorrectionState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -113,6 +114,7 @@ abstract class _$EnableAudioPitchCorrectionState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }
 
@@ -154,7 +156,7 @@ abstract class _$AudioChannelState extends $Notifier<AudioChannel> {
   AudioChannel build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<AudioChannel, AudioChannel>;
     final element =
         ref.element
@@ -165,6 +167,7 @@ abstract class _$AudioChannelState extends $Notifier<AudioChannel> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }
 
@@ -207,7 +210,7 @@ abstract class _$VolumeBoostCapState extends $Notifier<int> {
   int build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -218,5 +221,59 @@ abstract class _$VolumeBoostCapState extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
+  }
+}
+
+@ProviderFor(PlayerAudioDelayState)
+final playerAudioDelayStateProvider = PlayerAudioDelayStateProvider._();
+
+final class PlayerAudioDelayStateProvider
+    extends $NotifierProvider<PlayerAudioDelayState, int> {
+  PlayerAudioDelayStateProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'playerAudioDelayStateProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$playerAudioDelayStateHash();
+
+  @$internal
+  @override
+  PlayerAudioDelayState create() => PlayerAudioDelayState();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+}
+
+String _$playerAudioDelayStateHash() => r'b35dc7cfb7e1309216f5a2ccc27bbf26ef9a0e10';
+
+abstract class _$PlayerAudioDelayState extends $Notifier<int> {
+  int build();
+  @$mustCallSuper
+  @override
+  Null runBuild() {
+    final ref = this.ref as $Ref<int, int>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int, int>,
+              int,
+              Object?,
+              Object?
+            >;
+    element.handleCreate(ref, build);
+    return null;
   }
 }
