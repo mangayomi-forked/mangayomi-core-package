@@ -91,7 +91,7 @@ abstract class _$Tracks extends $Notifier<TrackPreference?> {
   TrackPreference? build({required int? syncId});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<TrackPreference?, TrackPreference?>;
     final element =
         ref.element
@@ -102,6 +102,7 @@ abstract class _$Tracks extends $Notifier<TrackPreference?> {
               Object?
             >;
     element.handleCreate(ref, () => build(syncId: _$args));
+    return null;
   }
 }
 
@@ -145,7 +146,7 @@ abstract class _$UpdateProgressAfterReadingState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -156,5 +157,6 @@ abstract class _$UpdateProgressAfterReadingState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }

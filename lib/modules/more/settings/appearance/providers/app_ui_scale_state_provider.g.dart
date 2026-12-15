@@ -56,7 +56,7 @@ abstract class _$AppUiScaleState extends $Notifier<double> {
   double build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<double, double>;
     final element =
         ref.element
@@ -67,5 +67,6 @@ abstract class _$AppUiScaleState extends $Notifier<double> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }

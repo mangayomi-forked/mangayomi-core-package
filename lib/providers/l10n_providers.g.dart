@@ -47,7 +47,7 @@ abstract class _$L10nLocaleState extends $Notifier<Locale> {
   Locale build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<Locale, Locale>;
     final element =
         ref.element
@@ -58,5 +58,6 @@ abstract class _$L10nLocaleState extends $Notifier<Locale> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }

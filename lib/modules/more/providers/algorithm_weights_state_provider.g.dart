@@ -48,7 +48,7 @@ abstract class _$AlgorithmWeightsState extends $Notifier<AlgorithmWeights> {
   AlgorithmWeights build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<AlgorithmWeights, AlgorithmWeights>;
     final element =
         ref.element
@@ -59,5 +59,6 @@ abstract class _$AlgorithmWeightsState extends $Notifier<AlgorithmWeights> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }

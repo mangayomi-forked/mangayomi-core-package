@@ -47,7 +47,7 @@ abstract class _$CachedSettings extends $Notifier<Settings> {
   Settings build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<Settings, Settings>;
     final element =
         ref.element
@@ -58,5 +58,6 @@ abstract class _$CachedSettings extends $Notifier<Settings> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }

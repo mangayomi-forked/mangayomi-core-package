@@ -85,7 +85,7 @@ abstract class _$HwdecModeState extends $Notifier<String> {
   String build({bool rawValue = false});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<String, String>;
     final element =
         ref.element
@@ -96,6 +96,7 @@ abstract class _$HwdecModeState extends $Notifier<String> {
               Object?
             >;
     element.handleCreate(ref, () => build(rawValue: _$args));
+    return null;
   }
 }
 
@@ -138,7 +139,7 @@ abstract class _$EnableHardwareAccelState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -149,6 +150,7 @@ abstract class _$EnableHardwareAccelState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }
 
@@ -190,7 +192,7 @@ abstract class _$DebandingState extends $Notifier<DebandingType> {
   DebandingType build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<DebandingType, DebandingType>;
     final element =
         ref.element
@@ -201,6 +203,7 @@ abstract class _$DebandingState extends $Notifier<DebandingType> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }
 
@@ -242,7 +245,7 @@ abstract class _$UseGpuNextState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -253,6 +256,7 @@ abstract class _$UseGpuNextState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }
 
@@ -294,7 +298,7 @@ abstract class _$UseYUV420PState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -305,5 +309,6 @@ abstract class _$UseYUV420PState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+    return null;
   }
 }
