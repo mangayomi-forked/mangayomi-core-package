@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:mangayomi_core/services/http/m_client.dart';
+import 'package:mangayomi_core/utils/error_toast.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'aniskip.g.dart';
 
@@ -31,7 +32,8 @@ class AniSkip extends _$AniSkip {
       final res = AniSkipResponse.fromJson(json.decode(response.body));
 
       return (res.found ?? false) ? res.results : null;
-    } catch (_) {
+    } catch (error, stackTrace) {
+      recordError(error, stack: stackTrace, source: 'aniskip');
       return null;
     }
   }
