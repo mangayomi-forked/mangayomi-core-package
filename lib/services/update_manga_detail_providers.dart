@@ -108,8 +108,7 @@ Future<dynamic> updateMangaDetail(
         mangaName: current.name ?? '',
         now: now,
         isScheduled: isDownloadScheduled,
-        resolveDirectories: (chapter, {settings}) =>
-            downloadedMangaDirectories(chapter),
+        resolveDirectories: downloadedMangaDirectories,
       );
       aliases.addAll(consolidated.canonicalById);
       current
