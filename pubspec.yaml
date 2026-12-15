@@ -147,3 +147,6 @@ dependency_overrides:
       ref: 95e037d580c87629011a6c562145e08531e8cd4a
   ffi: ^2.1.3
   html: 0.15.6
+
+flutter:
+  generate: true
