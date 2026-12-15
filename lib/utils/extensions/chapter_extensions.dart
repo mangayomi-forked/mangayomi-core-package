@@ -114,7 +114,7 @@ extension ChapterExtension on Chapter {
         }
         // Not on this ref: the reader or player it may belong to can close
         // before the tracker answers.
-        ref.read(trackerSyncProvider).update(track, manga.itemType);
+        ref.read(trackerSyncProvider.notifier).update(track, manga.itemType);
       }
     }
   }
