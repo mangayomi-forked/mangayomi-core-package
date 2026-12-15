@@ -18,7 +18,9 @@ import 'package:mangayomi_core/utils/extensions/string_extensions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:path/path.dart' as p;
 
-import '../models/source.dart';
+import 'package:mangayomi_core/models/source.dart';
+
+import 'package:mangayomi_core/utils/error_toast.dart';
 part 'get_video_list.g.dart';
 
 @riverpod
@@ -135,7 +137,8 @@ Future<(List<Video>, bool, List<String>, Directory?)> getVideoList(
           serviceType: 'getVideoList',
           proxyServer: proxyServer,
         );
-      } catch (e) {
+      } catch (e, stackTrace) {
+        recordError(e, stack: stackTrace, source: 'get_video_list');
         list = [Video(episode.url!, episode.name!, episode.url!)];
       }
 
@@ -153,8 +156,8 @@ Future<(List<Video>, bool, List<String>, Directory?)> getVideoList(
           torrentList.add(
             video..quality = video.quality.substringBeforeLast("."),
           );
-          final videoHash =
-              Uri.tryParse(video.url)?.queryParameters['infohash'];
+          final videoHash = Uri.tryParse(video.url)
+              ?.queryParameters['infohash'];
           if (videoHash != null &&
               videoHash.isNotEmpty &&
               !infoHashes.contains(videoHash)) {
@@ -178,10 +181,20 @@ Future<(List<Video>, bool, List<String>, Directory?)> getVideoList(
         proxyServer: proxyServer,
       );
       final videos = <Video>[];
+      final qualityCounts = <String, int>{};
       for (final video in list) {
-        if (!videos.any((element) => element.quality == video.quality)) {
-          videos.add(video);
+        if (video.url.isEmpty) continue;
+        if (videos.any(
+          (element) =>
+              element.url == video.url && element.quality == video.quality,
+        )) {
+          continue;
         }
+        final baseQuality = video.quality.isEmpty ? 'Default' : video.quality;
+        final count = (qualityCounts[baseQuality] ?? 0) + 1;
+        qualityCounts[baseQuality] = count;
+        video.quality = count > 1 ? '$baseQuality ($count)' : baseQuality;
+        videos.add(video);
       }
       return videos;
     }, hasUsableResult: (videos) => videos.isNotEmpty);

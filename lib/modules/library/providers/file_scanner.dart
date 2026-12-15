@@ -679,11 +679,12 @@ Future<LocalFolder?> getDefaultLocalFolder() async {
 
 Future<List<LocalFolder>> getAllLocalFolders({
   bool includeDefault = true,
+  Settings? settings,
 }) async {
-  final settings = settingsRepository.current;
+  final current = settings ?? settingsRepository.current;
   final folders = _normalizeLocalFolders(
-    settings.namedLocalFolders ??
-        settings.localFolders
+    current.namedLocalFolders ??
+        current.localFolders
             ?.map((e) => LocalFolder.fromPath(path: e))
             .toList() ??
         [],

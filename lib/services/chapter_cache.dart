@@ -6,8 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:mangayomi_core/models/chapter.dart';
 import 'package:mangayomi_core/models/page.dart';
 import 'package:mangayomi_core/providers/storage_provider.dart';
-import 'package:mangayomi_core/utils/error_toast.dart';
 import 'package:mangayomi_core/utils/extensions/others.dart';
+import 'package:mangayomi_core/utils/error_toast.dart';
 import 'package:mangayomi_core/utils/log/logger.dart';
 
 /// Service managing the disk cache for chapter page lists
@@ -157,7 +157,9 @@ class ChapterCache {
       if (await file.exists()) {
         await file.delete();
       }
-    } catch (_) {}
+    } catch (error, stackTrace) {
+      recordError(error, stack: stackTrace, source: 'chapter_cache');
+    }
   }
 
   /// Trims the cache directory using an LRU policy (deleting least-recently modified files)
@@ -183,7 +185,9 @@ class ChapterCache {
           final stat = await file.stat();
           currentSize += stat.size;
           fileStats.add((file: file, size: stat.size, modified: stat.modified));
-        } catch (_) {}
+        } catch (error, stackTrace) {
+          recordError(error, stack: stackTrace, source: 'chapter_cache');
+        }
       }
 
       if (currentSize <= maxBytes) return;
@@ -196,7 +200,9 @@ class ChapterCache {
         try {
           await item.file.delete();
           currentSize -= item.size;
-        } catch (_) {}
+        } catch (error, stackTrace) {
+          recordError(error, stack: stackTrace, source: 'chapter_cache');
+        }
       }
     } catch (error, stackTrace) {
       recordError(error, stack: stackTrace, source: 'chapter_cache');

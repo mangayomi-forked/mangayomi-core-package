@@ -3,6 +3,7 @@ import 'package:mangayomi_core/models/video.dart';
 import 'package:html/parser.dart' show parse;
 import 'package:mangayomi_core/services/http/m_client.dart';
 import 'package:mangayomi_core/utils/extensions/string_extensions.dart';
+import 'package:mangayomi_core/utils/error_toast.dart';
 
 class StreamTapeExtractor {
   Future<List<Video>> videosFromUrl(
@@ -36,7 +37,8 @@ class StreamTapeExtractor {
           "https:${script.substringBefore("'")}${script.substringAfter("+ ('xcd").substringBefore("'")}";
 
       return [Video(videoUrl, quality, videoUrl)];
-    } catch (_) {
+    } catch (error, stackTrace) {
+      recordError(error, stack: stackTrace, source: 'streamtape_extractor');
       return [];
     }
   }

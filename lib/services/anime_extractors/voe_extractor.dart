@@ -7,6 +7,7 @@ import 'package:mangayomi_core/models/video.dart';
 import 'package:mangayomi_core/services/http/m_client.dart';
 import 'package:mangayomi_core/utils/extensions/dom_extensions.dart';
 import 'package:mangayomi_core/utils/extensions/string_extensions.dart';
+import 'package:mangayomi_core/utils/error_toast.dart';
 
 class VoeExtractor {
   VoeExtractor({http.Client? client})
@@ -97,7 +98,8 @@ class VoeExtractor {
         final videoUrl = uri.resolve(line).toString();
         return Video(videoUrl, '${prefix ?? ""}Voe: $resolution', videoUrl);
       }).toList();
-    } catch (_) {
+    } catch (error, stackTrace) {
+      recordError(error, stack: stackTrace, source: 'voe_extractor');
       return [];
     }
   }
