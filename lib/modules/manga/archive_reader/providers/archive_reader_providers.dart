@@ -67,12 +67,22 @@ Future<List<LocalArchive>> _extractArchivesFromDirectory(
           archives.add(archive);
         } catch (error, stack) {
           // The other archives of the folder are still listed.
-          recordError(error, stack: stack, source: 'archive_reader');
+          recordError(
+            error,
+            stack: stack,
+            source: 'archive_reader',
+            detail: path,
+          );
         }
       },
     );
   } catch (error, stack) {
-    recordError(error, stack: stack, source: 'archive_reader');
+    recordError(
+      error,
+      stack: stack,
+      source: 'archive_reader',
+      detail: directoryPath,
+    );
   }
 
   return archives;
@@ -97,12 +107,22 @@ _extractArchiveMetadataFromDirectory(String directoryPath) async {
           metadata.add(data);
         } catch (error, stack) {
           // The other archives of the folder are still listed.
-          recordError(error, stack: stack, source: 'archive_reader');
+          recordError(
+            error,
+            stack: stack,
+            source: 'archive_reader',
+            detail: path,
+          );
         }
       },
     );
   } catch (error, stack) {
-    recordError(error, stack: stack, source: 'archive_reader');
+    recordError(
+      error,
+      stack: stack,
+      source: 'archive_reader',
+      detail: directoryPath,
+    );
   }
 
   return metadata;
@@ -125,7 +145,12 @@ Future<void> _scanDirectoryRecursive(
       }
     }
   } catch (error, stack) {
-    recordError(error, stack: stack, source: 'archive_reader');
+    recordError(
+      error,
+      stack: stack,
+      source: 'archive_reader',
+      detail: dir.path,
+    );
   }
 }
 
