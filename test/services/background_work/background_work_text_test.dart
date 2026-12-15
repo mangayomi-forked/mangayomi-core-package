@@ -1,7 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mangayomi_core/l10n/generated/app_localizations_en.dart';
 import 'package:mangayomi_core/services/background_work/background_work.dart';
 
 void main() {
+  final l10n = AppLocalizationsEn();
+
   test('one kind of work: the title names it, the text counts it', () {
     final work = {
       BackgroundWorkKind.download: const BackgroundWorkProgress(
@@ -11,9 +14,9 @@ void main() {
         detail: 'One Piece - Chapter 1100',
       ),
     };
-    expect(backgroundWorkTitle(work.keys), 'Downloading');
+    expect(backgroundWorkTitle(l10n, work.keys), 'Downloading');
     expect(
-      backgroundWorkText(work, showDetail: true),
+      backgroundWorkText(l10n, work, showDetail: true),
       '5 / 12 · 42 % · One Piece - Chapter 1100',
     );
   });
@@ -26,7 +29,7 @@ void main() {
         detail: 'Berserk',
       ),
     };
-    expect(backgroundWorkText(work, showDetail: false), '45 / 300');
+    expect(backgroundWorkText(l10n, work, showDetail: false), '45 / 300');
   });
 
   test('several kinds: one line each, named', () {
@@ -40,16 +43,19 @@ void main() {
         total: 10,
       ),
     };
-    expect(backgroundWorkTitle(work.keys), 'Downloading · Updating library');
     expect(
-      backgroundWorkText(work, showDetail: true),
+      backgroundWorkTitle(l10n, work.keys),
+      'Downloading · Updating library',
+    );
+    expect(
+      backgroundWorkText(l10n, work, showDetail: true),
       'Downloading · 1 / 3\nUpdating library · 2 / 10',
     );
   });
 
   test('work with nothing to count yet says it is working', () {
     final work = {BackgroundWorkKind.restore: const BackgroundWorkProgress()};
-    expect(backgroundWorkText(work, showDetail: true), 'Working…');
+    expect(backgroundWorkText(l10n, work, showDetail: true), 'Working…');
   });
 
   test('only stoppable work gets a button', () {

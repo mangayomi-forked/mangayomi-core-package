@@ -1,6 +1,8 @@
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
+import 'package:mangayomi_core/l10n/generated/app_localizations.dart';
 import 'package:mangayomi_core/repositories/settings_repository.dart';
 import 'package:mangayomi_core/services/background_work/foreground_service.dart';
+import 'package:mangayomi_core/utils/localized_message.dart';
 
 /// What the app can be busy with while it is off screen.
 enum BackgroundWorkKind {
@@ -14,15 +16,6 @@ enum BackgroundWorkKind {
     download => 'cancel_downloads',
     libraryUpdate => 'stop_library_update',
     restore || sync => null,
-  };
-
-  /// How the notification names it. Plain English for now: it wants its own
-  /// keys in this package's l10n resources, which are generated.
-  String get label => switch (this) {
-    download => 'Downloading',
-    libraryUpdate => 'Updating library',
-    restore => 'Restoring',
-    sync => 'Syncing',
   };
 }
 
@@ -137,39 +130,53 @@ abstract final class BackgroundWork {
     );
   }
 
-  static (String, String) _content() => (
-    backgroundWorkTitle(_work.keys),
-    backgroundWorkText(_work, showDetail: showsDetail),
+  static (String, String) _content() => localizedMessage(
+    (l10n) => (
+      backgroundWorkTitle(l10n, _work.keys),
+      backgroundWorkText(l10n, _work, showDetail: showsDetail),
+    ),
   );
 
-  static List<NotificationButton> _buttons() => [
-    for (final kind in _work.keys)
-      if (kind.stopAction case final action?)
-        NotificationButton(
-          id: action,
-          text: switch (kind) {
-            BackgroundWorkKind.download => 'Cancel downloads',
-            _ => 'Stop update',
-          },
-        ),
-  ];
+  static List<NotificationButton> _buttons() => localizedMessage(
+    (l10n) => [
+      for (final kind in _work.keys)
+        if (kind.stopAction case final action?)
+          NotificationButton(
+            id: action,
+            text: switch (kind) {
+              BackgroundWorkKind.download => 'Cancel downloads',
+              _ => 'Stop update',
+            },
+          ),
+    ],
+  );
 }
 
+String _label(AppLocalizations l10n, BackgroundWorkKind kind) => switch (kind) {
+  BackgroundWorkKind.download => 'Downloading',
+  BackgroundWorkKind.libraryUpdate => 'Updating library',
+  BackgroundWorkKind.restore => 'Restoring',
+  BackgroundWorkKind.sync => 'Syncing',
+};
+
 /// The notification's title: what is going on, every kind of it.
-String backgroundWorkTitle(Iterable<BackgroundWorkKind> kinds) =>
-    kinds.map((kind) => kind.label).join(' · ');
+String backgroundWorkTitle(
+  AppLocalizations l10n,
+  Iterable<BackgroundWorkKind> kinds,
+) => kinds.map((kind) => _label(l10n, kind)).join(' · ');
 
 /// The notification's text, one line per kind of work:
 /// `5 / 12 · 42 %` then what is being worked on, unless [showDetail] is off.
 /// With a single kind, the title already names it.
 String backgroundWorkText(
+  AppLocalizations l10n,
   Map<BackgroundWorkKind, BackgroundWorkProgress> work, {
   required bool showDetail,
 }) {
   final lines = <String>[];
   for (final MapEntry(key: kind, value: progress) in work.entries) {
     final parts = [
-      if (work.length > 1) kind.label,
+      if (work.length > 1) _label(l10n, kind),
       if (progress.total > 0) '${progress.done} / ${progress.total}',
       if (progress.current case final current?)
         '${(current.clamp(0, 1) * 100).floor()} %',
