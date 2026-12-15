@@ -1,27 +1,37 @@
+import 'package:mangayomi_core/l10n/generated/app_localizations.dart';
 import 'package:mangayomi_core/models/manga.dart';
 
 extension ItemTypeLocalization on ItemType {
-  String localized(dynamic l10n) {
-    return switch (this) {
-      ItemType.manga => l10n.manga as String,
-      ItemType.anime => l10n.anime as String,
-      ItemType.novel => l10n.novel as String,
-    };
+  String localized(AppLocalizations l10n) {
+    switch (this) {
+      case ItemType.manga:
+        return l10n.manga;
+      case ItemType.anime:
+        return l10n.anime;
+      case ItemType.novel:
+        return l10n.novel;
+    }
   }
 
-  String localizedSources(dynamic l10n) {
-    return switch (this) {
-      ItemType.manga => l10n.manga_sources as String,
-      ItemType.anime => l10n.anime_sources as String,
-      ItemType.novel => l10n.novel_sources as String,
-    };
+  String localizedSources(AppLocalizations l10n) {
+    switch (this) {
+      case ItemType.manga:
+        return l10n.manga_sources;
+      case ItemType.anime:
+        return l10n.anime_sources;
+      case ItemType.novel:
+        return l10n.novel_sources;
+    }
   }
 
-  String localizedExtensions(dynamic l10n) {
-    return switch (this) {
-      ItemType.manga => l10n.manga_extensions as String,
-      ItemType.anime => l10n.anime_extensions as String,
-      ItemType.novel => l10n.novel_extensions as String,
-    };
+  String localizedExtensions(AppLocalizations l10n) {
+    switch (this) {
+      case ItemType.manga:
+        return l10n.manga_extensions;
+      case ItemType.anime:
+        return l10n.anime_extensions;
+      case ItemType.novel:
+        return l10n.novel_extensions;
+    }
   }
 }

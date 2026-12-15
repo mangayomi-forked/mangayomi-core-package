@@ -10,6 +10,7 @@ import 'dart:math';
 
 import 'package:crypto/crypto.dart';
 import 'package:mangayomi_core/eval/model/m_bridge.dart';
+import 'package:mangayomi_core/l10n/generated/app_localizations.dart';
 import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/modules/more/settings/appearance/providers/blend_level_state_provider.dart';
 import 'package:mangayomi_core/modules/more/settings/appearance/providers/flex_scheme_color_state_provider.dart';
@@ -85,7 +86,7 @@ class SyncServer extends _$SyncServer {
   // session is already logged into that server's website.
   // ------------------------------------------------------------------
 
-  Future<(bool, String)> login(dynamic l10n, String server) async {
+  Future<(bool, String)> login(AppLocalizations l10n, String server) async {
     server = _normalizeServer(server);
     try {
       final verifier = _generatePkceVerifier();
@@ -170,7 +171,7 @@ class SyncServer extends _$SyncServer {
   // ------------------------------------------------------------------
 
   Future<bool> startSync(
-    dynamic l10n,
+    AppLocalizations? l10n,
     bool silent, {
     bool upload = false,
     bool download = false,
@@ -236,8 +237,7 @@ class SyncServer extends _$SyncServer {
           toastError(
             error,
             source: 'sync',
-            message:
-                'These items are too long to sync and were left out: $unsent',
+            message: l10n.sync_rows_not_sent(unsent),
           );
           return true;
         }
@@ -258,7 +258,7 @@ class SyncServer extends _$SyncServer {
               error is _SyncRefusedOf &&
                   error.refused.invalidRequest &&
                   l10n != null
-              ? 'The sync was refused because of ${error.what}. Update Mangayomi and the sync server, then try again.'
+              ? l10n.sync_refused(error.what)
               : null,
         );
       }

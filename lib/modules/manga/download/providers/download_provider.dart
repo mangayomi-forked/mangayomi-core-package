@@ -638,7 +638,11 @@ Future<void> processDownloads(Ref ref, {bool? useWifi}) async {
       ref.read(provider);
     }
   } catch (error) {
-    botToast('Could not start the download queue: $error');
+    botToast(
+      localizedMessage(
+        (l10n) => l10n.download_queue_start_failed('$error'),
+      ),
+    );
   } finally {
     keepAlive.close();
   }

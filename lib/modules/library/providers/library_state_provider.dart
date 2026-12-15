@@ -8,7 +8,6 @@ import 'package:mangayomi_core/repositories/chapter_repository.dart';
 import 'package:mangayomi_core/repositories/manga_repository.dart';
 import 'package:mangayomi_core/repositories/settings_repository.dart';
 import 'package:mangayomi_core/utils/extensions/chapter_extensions.dart';
-import 'package:mangayomi_core/l10n/generated/app_localizations_en.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'library_state_provider.g.dart';
@@ -31,7 +30,7 @@ class LibraryDisplayTypeState extends _$LibraryDisplayTypeState {
     DisplayType displayType,
     BuildContext context,
   ) {
-    final l10n = l10nLocalizations(context) ?? AppLocalizationsEn();
+    final l10n = context.l10n;
     return switch (displayType) {
       DisplayType.compactGrid => l10n.compact_grid,
       DisplayType.comfortableGrid => l10n.comfortable_grid,

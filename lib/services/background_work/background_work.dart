@@ -79,7 +79,7 @@ abstract final class BackgroundWork {
     if (first) {
       _lastShown = (title, text);
       ForegroundService.start(
-        channelName: 'Background work',
+        channelName: localizedMessage((l10n) => l10n.background_work),
         title: title,
         text: text,
         buttons: _buttons(),
@@ -144,8 +144,8 @@ abstract final class BackgroundWork {
           NotificationButton(
             id: action,
             text: switch (kind) {
-              BackgroundWorkKind.download => 'Cancel downloads',
-              _ => 'Stop update',
+              BackgroundWorkKind.download => l10n.background_cancel_downloads,
+              _ => l10n.background_stop_update,
             },
           ),
     ],
@@ -153,10 +153,10 @@ abstract final class BackgroundWork {
 }
 
 String _label(AppLocalizations l10n, BackgroundWorkKind kind) => switch (kind) {
-  BackgroundWorkKind.download => 'Downloading',
-  BackgroundWorkKind.libraryUpdate => 'Updating library',
-  BackgroundWorkKind.restore => 'Restoring',
-  BackgroundWorkKind.sync => 'Syncing',
+  BackgroundWorkKind.download => l10n.background_downloading,
+  BackgroundWorkKind.libraryUpdate => l10n.background_updating_library,
+  BackgroundWorkKind.restore => l10n.background_restoring,
+  BackgroundWorkKind.sync => l10n.background_syncing,
 };
 
 /// The notification's title: what is going on, every kind of it.
@@ -185,7 +185,9 @@ String backgroundWorkText(
     ];
     if (parts.isNotEmpty) lines.add(parts.join(' · '));
   }
-  return lines.isEmpty ? 'Working…' : lines.join('\n');
+  return lines.isEmpty
+      ? l10n.background_work_in_progress
+      : lines.join('\n');
 }
 
 /// Runs in the service's own isolate: passes the notification's buttons on
