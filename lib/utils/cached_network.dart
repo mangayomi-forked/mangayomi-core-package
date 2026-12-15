@@ -1,6 +1,5 @@
 import 'package:extended_image/extended_image.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:mangayomi_core/modules/widgets/custom_extended_image_provider.dart';
 
 /// Default upper bound on the encoded byte size of a thumbnail-sized cover
@@ -55,7 +54,7 @@ Widget cachedNetworkImage({
   required BoxFit? fit,
   AlignmentGeometry? alignment,
   bool useCustomNetworkImage = true,
-  Widget errorWidget = const Icon(Symbols.error_rounded, fill: 1, size: 50),
+  Widget errorWidget = const Icon(Icons.error_rounded, size: 50),
 }) {
   return ExtendedImage(
     image: useCustomNetworkImage
@@ -84,7 +83,7 @@ Widget cachedCompressedNetworkImage({
   required BoxFit? fit,
   AlignmentGeometry? alignment,
   bool useCustomNetworkImage = true,
-  Widget errorWidget = const Icon(Symbols.error_rounded, fill: 1, size: 50),
+  Widget errorWidget = const Icon(Icons.error_rounded, size: 50),
   int maxBytes = 5 << 10,
 }) {
   return ExtendedImage(
