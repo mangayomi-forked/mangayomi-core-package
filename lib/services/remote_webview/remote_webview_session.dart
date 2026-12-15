@@ -298,3 +298,279 @@ class RemoteWebViewSession {
             action: JsPromptResponseAction.CONFIRM,
             value: await _callInterface(
               message.substring(javascriptInterfacePromptPrefix.length),
+            ),
+          );
+        }
+        // A headless Android WebView has no dialog to show.
+        return JsPromptResponse(
+          handledByClient: true,
+          action: JsPromptResponseAction.CANCEL,
+        );
+      },
+      onJsAlert: (controller, request) async =>
+          JsAlertResponse(handledByClient: true),
+      onJsConfirm: (controller, request) async => JsConfirmResponse(
+        handledByClient: true,
+        action: JsConfirmResponseAction.CANCEL,
+      ),
+      onRenderProcessGone: (controller, detail) =>
+          _renderProcessGone(detail.didCrash),
+      onWebContentProcessDidTerminate: (controller) => _renderProcessGone(true),
+      onProcessFailed: (controller, detail) => _renderProcessGone(true),
+    );
+    _webView = webView;
+    await webView.run();
+    return created.future.timeout(const Duration(seconds: 20));
+  }
+
+  InAppWebViewSettings _settings(RemoteWebViewConfig config) =>
+      config.toSettings(
+        // Windows always intercepts: it has no onLoadResource, and its
+        // JavaScript interfaces answer through intercepted requests.
+        useShouldInterceptRequest:
+            Platform.isWindows ||
+            (Platform.isAndroid && config.interceptRequests),
+        resourceCustomSchemes: _nativeInterception
+            ? [DarwinRequestInterceptor.markerScheme(id)]
+            : const [],
+      );
+
+  List<UserScript> _userScripts(RemoteWebViewConfig config) => [
+    if (config.javascriptInterfaces.isNotEmpty)
+      UserScript(
+        source: buildJavascriptInterfaceScript(
+          interfaces: config.javascriptInterfaces,
+          transport: _javascriptTransport,
+          sessionId: id,
+        ),
+        injectionTime: UserScriptInjectionTime.AT_DOCUMENT_START,
+        forMainFrameOnly: false,
+      ),
+  ];
+
+  Future<void> _disposeWebView() async {
+    final webView = _webView;
+    _webView = null;
+    _controller = null;
+    if (webView == null) return;
+    try {
+      await webView.dispose();
+    } catch (error) {
+      _log('Could not dispose a remote WebView: $error');
+    }
+  }
+
+  void _renderProcessGone(bool didCrash) {
+    _emit('renderProcessGone', () async => {'didCrash': didCrash});
+    unawaited(
+      _disposeWebView().then((_) {
+        _emit('sessionClosed', () async => {});
+        onClosed?.call(this);
+      }),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Decisions the extension makes synchronously
+  // ---------------------------------------------------------------------------
+
+  Future<NavigationActionPolicy> _shouldOverrideUrlLoading(
+    NavigationAction action,
+  ) async {
+    if (!_config.overrideUrlLoading) return NavigationActionPolicy.ALLOW;
+    final request = action.request;
+    final url = request.url;
+    final isForMainFrame = action.isForMainFrame;
+    final isRedirect = action.isRedirect ?? false;
+    final scheme = url?.scheme ?? '';
+    // Mirrors when Android asks: not for its own loadUrl/postUrl, not for POST,
+    // not for http(s) subframes, never for about:blank.
+    if (isForMainFrame && !isRedirect && url?.toString() == _programmaticUrl) {
+      _programmaticUrl = null;
+      return NavigationActionPolicy.ALLOW;
+    }
+    if ((request.method ?? 'GET').toUpperCase() == 'POST' ||
+        scheme == 'about' ||
+        (!isForMainFrame && (scheme == 'http' || scheme == 'https'))) {
+      return NavigationActionPolicy.ALLOW;
+    }
+    final cancel = await _ask('shouldOverrideUrlLoading', {
+      'url': url?.toString(),
+      'method': request.method ?? 'GET',
+      'headers': request.headers ?? const {},
+      'isForMainFrame': isForMainFrame,
+      'isRedirect': isRedirect,
+      'hasGesture': action.hasGesture ?? false,
+    });
+    return cancel == true
+        ? NavigationActionPolicy.CANCEL
+        : NavigationActionPolicy.ALLOW;
+  }
+
+  Future<WebResourceResponse?> _shouldInterceptRequest(
+    WebResourceRequest request,
+  ) async {
+    final url = request.url;
+    if (_config.javascriptInterfaces.isNotEmpty &&
+        url.path == javascriptInterfacePath(id)) {
+      final reply = await _callInterface(url.queryParameters['call']);
+      return WebResourceResponse(
+        contentType: 'application/json',
+        contentEncoding: 'utf-8',
+        data: utf8.encode(reply),
+        statusCode: 200,
+        reasonPhrase: 'OK',
+        headers: {'Cache-Control': 'no-store'},
+      );
+    }
+    if (Platform.isWindows) {
+      _emit('loadResource', () async => {'url': url.toString()});
+    }
+    if (!_config.interceptRequests) return null;
+    final result = await _ask('shouldInterceptRequest', _request(request));
+    if (result is! Map) return null;
+    return WebResourceResponse(
+      contentType: result['mimeType'] as String?,
+      contentEncoding: result['encoding'] as String?,
+      data: base64Decode(result['body'] as String? ?? ''),
+      statusCode: (result['statusCode'] as num?)?.toInt() ?? 200,
+      reasonPhrase: result['reasonPhrase'] as String? ?? 'OK',
+      headers: _stringMap(result['headers']),
+    );
+  }
+
+  /// Runs a JavaScript interface call and returns the reply the page decodes.
+  Future<String> _callInterface(String? payload) async {
+    try {
+      final call = jsonDecode(payload ?? '') as Map<String, dynamic>;
+      final result = await _channel.request('javascriptInterface', {
+        'session': id,
+        'name': call['name'],
+        'method': call['method'],
+        'args': call['args'] ?? const [],
+      });
+      return jsonEncode(result ?? const {'value': null});
+    } catch (error) {
+      return jsonEncode({
+        'error': error is RemoteWebViewException
+            ? error.message
+            : error.toString(),
+      });
+    }
+  }
+
+  /// Asks the extension and waits for its answer; null when it cannot answer.
+  Future<Object?> _ask(String method, Map<String, Object?> params) async {
+    try {
+      return await _channel
+          .request(method, {'session': id, ...params})
+          .timeout(_decisionTimeout);
+    } catch (error) {
+      _log('Extension did not answer $method: $error');
+      return null;
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Helpers
+  // ---------------------------------------------------------------------------
+
+  void _emit(String method, Future<Map<String, Object?>> Function() params) {
+    _events = _events.then((_) async {
+      if (_channel.isClosed) return;
+      try {
+        _channel.event(method, {'session': id, ...await params()});
+      } catch (error) {
+        _log('Could not report $method: $error');
+      }
+    });
+  }
+
+  Map<String, Object?> _request(WebResourceRequest request) => {
+    'url': request.url.toString(),
+    'method': request.method ?? 'GET',
+    'headers': request.headers ?? const {},
+    'isForMainFrame': request.isForMainFrame ?? false,
+    'isRedirect': request.isRedirect ?? false,
+    'hasGesture': request.hasGesture ?? false,
+  };
+
+  CookieManager get _cookieManager =>
+      CookieManager.instance(webViewEnvironment: webViewEnvironment);
+
+  Future<void> _installCookies(
+    InAppWebViewController controller,
+    List cookies,
+    String? url,
+  ) async {
+    if (url == null) return;
+    final uri = WebUri(url);
+    if (uri.scheme != 'http' && uri.scheme != 'https') return;
+    for (final cookie in cookies) {
+      if (cookie is! Map) continue;
+      final name = cookie['name'] as String?;
+      if (name == null || name.isEmpty) continue;
+      final domain = cookie['domain'] as String?;
+      try {
+        await _cookieManager.setCookie(
+          url: uri,
+          name: name,
+          value: cookie['value']?.toString() ?? '',
+          path: cookie['path'] as String? ?? '/',
+          // A host-only cookie must not become a domain cookie.
+          domain: domain != null && domain.startsWith('.') ? domain : null,
+          expiresDate: (cookie['expiresDate'] as num?)?.toInt(),
+          isSecure: cookie['isSecure'] as bool?,
+          isHttpOnly: cookie['isHttpOnly'] as bool?,
+          webViewController: controller,
+        );
+      } catch (error) {
+        _log('Could not install cookie $name: $error');
+      }
+    }
+  }
+
+  Future<List<Map<String, Object?>>> _cookies(
+    InAppWebViewController controller,
+    WebUri? url,
+  ) async {
+    if (url == null || (url.scheme != 'http' && url.scheme != 'https')) {
+      return const [];
+    }
+    try {
+      final cookies = await _cookieManager.getCookies(
+        url: url,
+        webViewController: controller,
+      );
+      return [
+        for (final cookie in cookies)
+          {
+            'name': cookie.name,
+            'value': cookie.value?.toString() ?? '',
+            'domain': cookie.domain,
+            'path': cookie.path ?? '/',
+            'expiresDate': cookie.expiresDate,
+            'isSecure': cookie.isSecure,
+            'isHttpOnly': cookie.isHttpOnly,
+          },
+      ];
+    } catch (error) {
+      _log('Could not read cookies for $url: $error');
+      return const [];
+    }
+  }
+
+  static Map<String, String> _stringMap(Object? value) {
+    if (value is! Map) return const {};
+    return {
+      for (final entry in value.entries)
+        if (entry.key != null && entry.value != null)
+          entry.key.toString(): entry.value.toString(),
+    };
+  }
+
+  static void _log(String message) {
+    Logger.add(LoggerLevel.warning, '[RemoteWebView] $message');
+    if (kDebugMode) debugPrint('[RemoteWebView] $message');
+  }
+}
