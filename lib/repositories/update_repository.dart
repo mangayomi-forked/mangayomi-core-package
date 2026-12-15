@@ -1,13 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar_community/isar.dart';
+import 'package:mangayomi_core/repositories/changed_part_repository.dart';
 import 'package:mangayomi_core/database/isar.dart';
 import 'package:mangayomi_core/models/changed.dart';
 import 'package:mangayomi_core/models/chapter.dart';
 import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/update.dart';
-import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_providers.dart';
 import 'package:mangayomi_core/repositories/db_write_queue.dart';
 
 class UpdateRepository {
@@ -37,13 +36,22 @@ class UpdateRepository {
   Future<List<Update>> getAllAsync() =>
       isar.updates.filter().idIsNotNull().findAll();
 
-  List<Update> getAllByMangaId(int? mangaId) =>
-      isar.updates.filter().mangaIdEqualTo(mangaId).findAllSync();
+  List<Update> getAllByMangaId(int? mangaId) => mangaId == null
+      ? const []
+      : isar.updates.where().mangaIdEqualTo(mangaId).findAllSync();
 
   Stream<List<Update>> watchByItemType(ItemType itemType) => isar.updates
       .filter()
       .idIsNotNull()
       .chapter((q) => q.manga((q) => q.itemTypeEqualTo(itemType)))
+      .watch(fireImmediately: true);
+
+  /// The updates of [itemType] whose chapter is still unread: what the tab's
+  /// count shows, as the navigation badge counts across every type.
+  Stream<List<Update>> watchUnreadByItemType(ItemType itemType) => isar.updates
+      .filter()
+      .chapter((q) => q.manga((q) => q.itemTypeEqualTo(itemType)))
+      .chapter((c) => c.not().isReadEqualTo(true))
       .watch(fireImmediately: true);
 
   Future<List<Id>> getIdsByItemType(ItemType itemType) => isar.updates
@@ -93,27 +101,26 @@ class UpdateRepository {
       .anyOf(mangaIds, (q, id) => q.mangaIdEqualTo(id))
       .countSync();
 
-  // Notifies the sync provider for each id first (its own transaction,
+  // Records sync outbox entries for each id first (its own transaction,
   // matching the original two-step shape), then deletes the rows.
-  Future<void> deleteAll(WidgetRef ref, List<int> ids) async {
+  Future<void> deleteAll(Object refOrIds, [List<int>? ids]) async {
+    final targetIds = ids ?? refOrIds as List<int>;
     await dbWriteQueue.run(() {
       isar.writeTxnSync(() {
-        for (var id in ids) {
+        for (var id in targetIds) {
           final clientId = isar.updates.getSync(id)?.clientId;
-          ref
-              .read(synchingProvider(syncId: 1).notifier)
-              .addChangedPart(
-                ActionType.removeUpdate,
-                id,
-                "{}",
-                false,
-                clientId: clientId,
-              );
+          changedPartRepository.recordIfSyncOn(
+            ActionType.removeUpdate,
+            id,
+            "{}",
+            false,
+            clientId: clientId,
+          );
         }
       });
     });
     await dbWriteQueue.run(
-      () => isar.writeTxn(() => isar.updates.deleteAll(ids)),
+      () => isar.writeTxn(() => isar.updates.deleteAll(targetIds)),
     );
   }
 
@@ -123,6 +130,8 @@ class UpdateRepository {
       isar.updates.where().mangaIdEqualTo(mangaId).deleteAllSync();
 
   void putSync(Update update) => isar.updates.putSync(update);
+
+  void deleteSync(int id) => isar.updates.deleteSync(id);
 
   void putAllSync(List<Update> updates) => isar.updates.putAllSync(updates);
 

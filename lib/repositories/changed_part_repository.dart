@@ -1,9 +1,16 @@
 import 'dart:convert';
 
 import 'package:isar_community/isar.dart';
-import 'package:mangayomi_core/database/isar.dart';
+import 'package:mangayomi_core/models/category.dart';
 import 'package:mangayomi_core/models/changed.dart';
+import 'package:mangayomi_core/models/chapter.dart';
+import 'package:mangayomi_core/models/history.dart';
+import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/models/track.dart';
+import 'package:mangayomi_core/models/update.dart';
+import 'package:mangayomi_core/database/isar.dart';
 import 'package:mangayomi_core/repositories/db_write_queue.dart';
+import 'package:mangayomi_core/repositories/sync_preference_repository.dart';
 
 // The sync engine's local outbox: one row per pending change to push on the
 // next sync. [writeTxn] on the write methods below mirrors the original
@@ -24,6 +31,18 @@ class ChangedPartRepository {
       query = query.or().actionTypeEqualTo(at);
     }
     return query.findAllSync();
+  }
+
+  void recordIfSyncOn(
+    ActionType action,
+    int? isarId,
+    Object data,
+    bool writeTxn, {
+    int? clientId,
+    int syncId = 1,
+  }) {
+    if (!(syncPreferenceRepository.getById(syncId)?.syncOn ?? false)) return;
+    add(action, isarId, data, writeTxn, clientId: clientId);
   }
 
   void add(
@@ -129,6 +148,47 @@ class ChangedPartRepository {
     } else {
       isar.changedParts.clearSync();
     }
+  }
+
+  Future<void> backfillMissingClientIds(int Function() generateId) async {
+    final categories = isar.categorys.filter().clientIdIsNull().findAllSync();
+    final mangas = isar.mangas.filter().clientIdIsNull().findAllSync();
+    final chapters = isar.chapters.filter().clientIdIsNull().findAllSync();
+    final tracks = isar.tracks.filter().clientIdIsNull().findAllSync();
+    final histories = isar.historys.filter().clientIdIsNull().findAllSync();
+    final updates = isar.updates.filter().clientIdIsNull().findAllSync();
+
+    if (categories.isEmpty &&
+        mangas.isEmpty &&
+        chapters.isEmpty &&
+        tracks.isEmpty &&
+        histories.isEmpty &&
+        updates.isEmpty) {
+      return;
+    }
+
+    await dbWriteQueue.run(() {
+      isar.writeTxnSync(() {
+        for (final row in categories) {
+          isar.categorys.putSync(row..clientId = generateId());
+        }
+        for (final row in mangas) {
+          isar.mangas.putSync(row..clientId = generateId());
+        }
+        for (final row in chapters) {
+          isar.chapters.putSync(row..clientId = generateId());
+        }
+        for (final row in tracks) {
+          isar.tracks.putSync(row..clientId = generateId());
+        }
+        for (final row in histories) {
+          isar.historys.putSync(row..clientId = generateId());
+        }
+        for (final row in updates) {
+          isar.updates.putSync(row..clientId = generateId());
+        }
+      });
+    });
   }
 }
 

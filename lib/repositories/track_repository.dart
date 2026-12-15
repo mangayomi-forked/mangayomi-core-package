@@ -1,13 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar_community/isar.dart';
+import 'package:mangayomi_core/repositories/changed_part_repository.dart';
 import 'package:mangayomi_core/database/isar.dart';
 import 'package:mangayomi_core/models/changed.dart';
 import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/track.dart';
 import 'package:mangayomi_core/models/track_preference.dart';
-import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_providers.dart';
 import 'package:mangayomi_core/repositories/db_write_queue.dart';
 
 class TrackRepository {
@@ -94,10 +93,9 @@ class TrackRepository {
       .syncIdEqualTo(syncId)
       .findFirstSync();
 
-  List<Track> getAllByMangaId(int? mangaId) =>
-      isar.tracks.filter().mangaIdEqualTo(mangaId).findAllSync();
-
-  List<Track> getAll() => isar.tracks.filter().idIsNotNull().findAllSync();
+  List<Track> getAllByMangaId(int? mangaId) => mangaId == null
+      ? const []
+      : isar.tracks.where().mangaIdEqualToAnyItemType(mangaId).findAllSync();
 
   /// What the tracker [syncId] holds for [itemType].
   List<Track> getBySyncIdAndItemType(int syncId, ItemType itemType) => isar
@@ -112,6 +110,12 @@ class TrackRepository {
     for (final track in isar.tracks.where().syncIdEqualTo(syncId).findAllSync())
       ?track.mangaId,
   };
+
+  List<Track> getAll() => isar.tracks.filter().idIsNotNull().findAllSync();
+
+  /// How many entries are tracked on the tracker [syncId].
+  int countBySyncId(int syncId) =>
+      isar.tracks.where().syncIdEqualTo(syncId).countSync();
 
   List<Track> getChangedSince(int since) => isar.tracks
       .filter()
@@ -174,20 +178,20 @@ class TrackRepository {
     });
   });
 
-  Future<void> delete(Ref ref, Track track) => dbWriteQueue.run(() {
-    isar.writeTxnSync(() {
-      isar.tracks.deleteSync(track.id!);
-      ref
-          .read(synchingProvider(syncId: 1).notifier)
-          .addChangedPart(
+  Future<void> delete(Object refOrTrack, [Track? track]) =>
+      dbWriteQueue.run(() {
+        final target = track ?? refOrTrack as Track;
+        isar.writeTxnSync(() {
+          isar.tracks.deleteSync(target.id!);
+          changedPartRepository.recordIfSyncOn(
             ActionType.removeTrack,
-            track.id,
+            target.id,
             "{}",
             false,
-            clientId: track.clientId,
+            clientId: target.clientId,
           );
-    });
-  });
+        });
+      });
 
   // Async primitives below are for callers already inside a write
   // transaction opened by transaction()/writeTransaction() — they don't
@@ -195,6 +199,10 @@ class TrackRepository {
   Future<int> putAsync(Track track) => isar.tracks.put(track);
 
   Future<bool> deleteAsync(int id) => isar.tracks.delete(id);
+
+  int putSync(Track track) => isar.tracks.putSync(track);
+
+  void deleteSync(int id) => isar.tracks.deleteSync(id);
 
   void putAllSync(List<Track> tracks) => isar.tracks.putAllSync(tracks);
 

@@ -1,14 +1,13 @@
 import 'dart:async';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar_community/isar.dart';
-import 'package:mangayomi_core/eval/model/source_preference.dart';
 import 'package:mangayomi_core/database/isar.dart';
+import 'package:mangayomi_core/eval/model/source_preference.dart';
 import 'package:mangayomi_core/models/changed.dart';
 import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi_core/models/source.dart';
-import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_providers.dart';
+import 'package:mangayomi_core/repositories/changed_part_repository.dart';
 import 'package:mangayomi_core/repositories/db_write_queue.dart';
 import 'package:mangayomi_core/utils/log/logger.dart';
 
@@ -214,8 +213,10 @@ class SourceRepository {
     itemType: itemType,
   );
 
-  Stream<List<Source>> watchByItemType(ItemType itemType) =>
-      isar.sources.filter().itemTypeEqualTo(itemType).watch(fireImmediately: true);
+  Stream<List<Source>> watchByItemType(ItemType itemType) => isar.sources
+      .filter()
+      .itemTypeEqualTo(itemType)
+      .watch(fireImmediately: true);
 
   Stream<List<Source>> watchActiveByItemType(ItemType itemType) => isar.sources
       .where()
@@ -268,19 +269,21 @@ class SourceRepository {
   // Marks source as the last one tapped into within itemType, so it sorts
   // first next time; every other source of that itemType loses the flag.
   Future<void> markLastUsed(ItemType itemType, int? sourceId) =>
-      dbWriteQueue.run(() => isar.writeTxn(() async {
-        final sources = await isar.sources
-            .filter()
-            .idIsNotNull()
-            .itemTypeEqualTo(itemType)
-            .findAll();
-        final updated = sources.map((src) {
-          return src
-            ..lastUsed = src.id == sourceId
-            ..updatedAt = DateTime.now().millisecondsSinceEpoch;
-        }).toList();
-        await isar.sources.putAll(updated);
-      }));
+      dbWriteQueue.run(
+        () => isar.writeTxn(() async {
+          final sources = await isar.sources
+              .filter()
+              .idIsNotNull()
+              .itemTypeEqualTo(itemType)
+              .findAll();
+          final updated = sources.map((src) {
+            return src
+              ..lastUsed = src.id == sourceId
+              ..updatedAt = DateTime.now().millisecondsSinceEpoch;
+          }).toList();
+          await isar.sources.putAll(updated);
+        }),
+      );
 
   Future<void> putAll(List<Source> sources) => dbWriteQueue.run(
     () => isar.writeTxnSync(() => isar.sources.putAllSync(sources)),
@@ -294,37 +297,42 @@ class SourceRepository {
   // back to "not installed" without losing its browse-list entry. Either way
   // its preferences (both value tables) are wiped, since they're meaningless
   // once the source is gone or has no code to read them.
-  Future<void> uninstall(WidgetRef ref, Source source) => dbWriteQueue.run(() {
-    final sourcePrefsIds = isar.sourcePreferences
-        .filter()
-        .sourceIdEqualTo(source.id!)
-        .idProperty()
-        .findAllSync();
-    final sourcePrefsStringIds = isar.sourcePreferenceStringValues
-        .filter()
-        .sourceIdEqualTo(source.id!)
-        .idProperty()
-        .findAllSync();
-    isar.writeTxnSync(() {
-      if ((source.isObsolete ?? false) || (source.isLocal ?? false)) {
-        isar.sources.deleteSync(source.id!);
-        ref
-            .read(synchingProvider(syncId: 1).notifier)
-            .addChangedPart(ActionType.removeExtension, source.id, "{}", false);
-      } else {
-        isar.sources.putSync(
-          source
-            ..sourceCode = ""
-            ..isAdded = false
-            ..isPinned = false
-            ..versionLast = source.version
-            ..updatedAt = DateTime.now().millisecondsSinceEpoch,
-        );
-      }
-      isar.sourcePreferences.deleteAllSync(sourcePrefsIds);
-      isar.sourcePreferenceStringValues.deleteAllSync(sourcePrefsStringIds);
-    });
-  });
+  Future<void> uninstall(Object refOrSource, [Source? source]) =>
+      dbWriteQueue.run(() {
+        final target = source ?? refOrSource as Source;
+        final sourcePrefsIds = isar.sourcePreferences
+            .filter()
+            .sourceIdEqualTo(target.id!)
+            .idProperty()
+            .findAllSync();
+        final sourcePrefsStringIds = isar.sourcePreferenceStringValues
+            .filter()
+            .sourceIdEqualTo(target.id!)
+            .idProperty()
+            .findAllSync();
+        isar.writeTxnSync(() {
+          if ((target.isObsolete ?? false) || (target.isLocal ?? false)) {
+            isar.sources.deleteSync(target.id!);
+            changedPartRepository.recordIfSyncOn(
+              ActionType.removeExtension,
+              target.id,
+              "{}",
+              false,
+            );
+          } else {
+            isar.sources.putSync(
+              target
+                ..sourceCode = ""
+                ..isAdded = false
+                ..isPinned = false
+                ..versionLast = target.version
+                ..updatedAt = DateTime.now().millisecondsSinceEpoch,
+            );
+          }
+          isar.sourcePreferences.deleteAllSync(sourcePrefsIds);
+          isar.sourcePreferenceStringValues.deleteAllSync(sourcePrefsStringIds);
+        });
+      });
 
   // Escape hatch for source-rooted transactions too specific to name.
   Future<T> transaction<T>(FutureOr<T> Function() body) =>
