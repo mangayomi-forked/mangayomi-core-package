@@ -6,7 +6,6 @@ import 'package:mangayomi_core/services/crash_report.dart';
 /// knows filled in. Nothing is sent by opening it: the reader lands on a
 /// GitHub page holding a draft, sees every word of it, and decides whether to
 /// press submit. That is the whole reason this is a link and not a POST.
-const _repo = 'mangayomi-forked/mangayomi-forked';
 const _template = 'report_issue.yml';
 
 /// GitHub stops honouring prefilled values on very long URLs, so the body
@@ -20,6 +19,7 @@ Uri buildIssueUrl(
   required String appVersion,
   String? device,
   String? logs,
+  String repo = 'mangayomi-forked/mangayomi-forked',
 }) {
   if (!isReportableFailure(report)) {
     throw ArgumentError.value(
@@ -91,7 +91,7 @@ Uri buildIssueUrl(
     'device': ?device,
     'other-details': _cap(details.toString()),
   };
-  return _fitIssueUrl(query);
+  return _fitIssueUrl(query, repo);
 }
 
 /// The last few errors as plain text, for the "Recent errors" block and for
@@ -131,8 +131,8 @@ String _issueTitle(CrashReport report) {
   return _capTo('[Bug][$context] ${report.summary}', 180).replaceAll('\n', '');
 }
 
-Uri _fitIssueUrl(Map<String, String> query) {
-  Uri build() => Uri.https('github.com', '/$_repo/issues/new', query);
+Uri _fitIssueUrl(Map<String, String> query, String repo) {
+  Uri build() => Uri.https('github.com', '/$repo/issues/new', query);
 
   var url = build();
   // Preserve the diagnostic first. Stack/log details are reduced before the

@@ -22,6 +22,7 @@ bool isScreenSecure(SecureScreenMode mode, {required bool incognito}) =>
 /// names are tried in turn and the one the running build answers is used.
 abstract final class SecureScreen {
   static const _channels = [
+    'com.mangayomi.shiori.secure_screen',
     'com.mangayomi.forked.secure_screen',
     'com.kodjodevf.mangayomi.secure_screen',
   ];

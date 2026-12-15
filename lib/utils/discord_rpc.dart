@@ -19,6 +19,11 @@ class DiscordRPC {
   /// Seconds between each attempt to reconnect
   final int retryDelayInSeconds;
 
+  /// App identity shown in the Discord activity
+  final String appName;
+  final String repoLabel;
+  final String repoUrl;
+
   /// Start timestamp in millis
   final int startAt = DateTime.timestamp().millisecondsSinceEpoch;
 
@@ -35,31 +40,33 @@ class DiscordRPC {
   int? _activeReaderSession;
 
   /// Instance of the current RPC activity
-  final RpcActivity activity = RpcActivity(
-    assets: const RPCAssets(largeImage: "app-icon", largeText: "Mangayomi Forked"),
-    buttons: [
-      const RPCButton(
-        label: "Get Mangayomi Forked",
-        url: "https://github.com/mangayomi-forked/mangayomi-forked",
-      ),
-      const RPCButton(
-        label: "Join us",
-        url: "https://discord.com/invite/EjfBuYahsP",
-      ),
-    ],
-    details: "Idle",
-    state: "-----",
-    timestamps: RPCTimestamps(
-      start: DateTime.timestamp().millisecondsSinceEpoch,
-    ),
-    activityType: ActivityType.watching,
-  );
+  late final RpcActivity activity;
 
   DiscordRPC({
     required this.applicationId,
     this.autoRetry = true,
     this.retryDelayInSeconds = 10,
-  });
+    this.appName = 'Mangayomi Forked',
+    this.repoLabel = 'Get Mangayomi Forked',
+    this.repoUrl = 'https://github.com/mangayomi-forked/mangayomi-forked',
+  }) {
+    activity = RpcActivity(
+      assets: RPCAssets(largeImage: "app-icon", largeText: appName),
+      buttons: [
+        RPCButton(label: repoLabel, url: repoUrl),
+        const RPCButton(
+          label: "Join us",
+          url: "https://discord.com/invite/EjfBuYahsP",
+        ),
+      ],
+      details: "Idle",
+      state: "-----",
+      timestamps: RPCTimestamps(
+        start: DateTime.timestamp().millisecondsSinceEpoch,
+      ),
+      activityType: ActivityType.watching,
+    );
+  }
 
   Future<void> initialize() async {
     await FlutterDiscordRPC.initialize(applicationId);
@@ -104,7 +111,7 @@ class DiscordRPC {
     await updateActivity(
       details: "Idle",
       state: "-----",
-      assets: const RPCAssets(largeImage: "app-icon", largeText: "Mangayomi Forked"),
+      assets: RPCAssets(largeImage: "app-icon", largeText: appName),
     );
   }
 
@@ -146,15 +153,15 @@ class DiscordRPC {
               largeImage: imageUrl,
               largeText: rpcShowTitle ? chapter.manga.value!.name : "-----",
               smallImage: "app-icon",
-              smallText: "Mangayomi Forked",
+              smallText: appName,
             )
-          : const RPCAssets(largeImage: "app-icon", largeText: "Mangayomi Forked"),
+          : RPCAssets(largeImage: "app-icon", largeText: appName),
     );
   }
 
   Future<void> showLargeImage() async {
     await updateActivity(
-      assets: const RPCAssets(largeImage: "app-icon", largeText: "Mangayomi Forked"),
+      assets: RPCAssets(largeImage: "app-icon", largeText: appName),
     );
   }
 
@@ -164,7 +171,7 @@ class DiscordRPC {
         largeImage: largeImage,
         largeText: largeText,
         smallImage: "app-icon",
-        smallText: "Mangayomi Forked",
+        smallText: appName,
       ),
     );
   }
