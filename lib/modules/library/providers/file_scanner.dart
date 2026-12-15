@@ -1,23 +1,25 @@
 import 'dart:convert';
 import 'dart:io'; // For I/O-operations
 import 'dart:ui' as ui;
+
 import 'package:flutter/foundation.dart';
 import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi_core/modules/library/providers/local_archive.dart';
 import 'package:mangayomi_core/modules/library/providers/local_directory_resolver.dart';
-import 'package:mangayomi_core/modules/library/providers/local_file_classifier.dart';
 import 'package:mangayomi_core/modules/library/providers/local_folders.dart';
+import 'package:mangayomi_core/modules/library/providers/local_file_classifier.dart';
 import 'package:mangayomi_core/modules/manga/archive_reader/providers/archive_reader_providers.dart';
-import 'package:mangayomi_core/src/rust/api/epub.dart';
+import 'package:mangayomi_core/bridge.dart';
 import 'package:mangayomi_core/utils/extensions/others.dart';
 import 'package:mangayomi_core/utils/localized_message.dart';
 import 'package:path/path.dart' as p; // For manipulating file system paths
-import 'package:bot_toast/bot_toast.dart'; // For Exceptions
+import 'package:mangayomi_core/eval/model/m_bridge.dart';
 import 'package:mangayomi_core/models/manga.dart'; // Has Manga model and ItemType enum
 import 'package:mangayomi_core/models/chapter.dart'; // Has Chapter model with archivePath
 import 'package:mangayomi_core/repositories/chapter_repository.dart';
 import 'package:mangayomi_core/repositories/manga_repository.dart';
 import 'package:mangayomi_core/repositories/settings_repository.dart';
+import 'package:mangayomi_core/utils/error_toast.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart'; // Annotations for code generation
 export 'package:mangayomi_core/modules/library/providers/local_folders.dart';
 part 'file_scanner.g.dart';
@@ -318,8 +320,10 @@ Future<void> _scanDirectory(
           coverBytes = await _readMangaFolderCover(ref, subDirs, files);
         }
       } catch (e) {
-        BotToast.showText(
-          text: localizedMessage((l10n) => l10n.error_reading_cover_image(e)),
+        botToast(
+          localizedMessage((l10n) => l10n.error_reading_cover_image(e)),
+          tone: CoreToastTone.error,
+          second: 4,
         );
       }
     } else if (itemType == ItemType.manga && manga.customCoverImage == null) {
@@ -354,8 +358,10 @@ Future<void> _scanDirectory(
             : Status.unknown;
         manga.lastUpdate = dateNow;
       } catch (e) {
-        BotToast.showText(
-          text: localizedMessage((l10n) => l10n.error_reading_metadata(e)),
+        botToast(
+          localizedMessage((l10n) => l10n.error_reading_metadata(e)),
+          tone: CoreToastTone.error,
+          second: 4,
         );
       }
     }
@@ -401,8 +407,10 @@ Future<void> _scanDirectory(
     // Save all new and changed items to the library
     await mangaRepository.putAll(changedMangas);
   } catch (e) {
-    BotToast.showText(
-      text: "Database write error. Manga/Anime couldn't be saved: $e",
+    botToast(
+      "Database write error. Manga/Anime couldn't be saved: $e",
+      tone: CoreToastTone.error,
+      second: 4,
     );
   }
 
@@ -505,10 +513,12 @@ Future<void> _scanDirectory(
       await mangaRepository.putAll(processedMangas);
     }
   } catch (e) {
-    BotToast.showText(
-      text: localizedMessage(
+    botToast(
+      localizedMessage(
         (l10n) => l10n.error_saving_chapter_episode_to_library(e),
       ),
+      tone: CoreToastTone.error,
+      second: 4,
     );
   }
   try {
@@ -531,8 +541,10 @@ Future<void> _scanDirectory(
       });
     }
   } catch (e) {
-    BotToast.showText(
-      text: "Database write error. Manga/Anime couldn't be saved: $e",
+    botToast(
+      "Database write error. Manga/Anime couldn't be saved: $e",
+      tone: CoreToastTone.error,
+      second: 4,
     );
   }
 }
@@ -565,10 +577,10 @@ Future<Uint8List?> _readMangaFolderCover(
     try {
       return await imageFile.readAsBytes();
     } catch (e) {
-      BotToast.showText(
-        text: localizedMessage(
-          (l10n) => l10n.error_reading_chapter_cover_image(e),
-        ),
+      botToast(
+        localizedMessage((l10n) => l10n.error_reading_chapter_cover_image(e)),
+        tone: CoreToastTone.error,
+        second: 4,
       );
     }
   }
@@ -582,10 +594,10 @@ Future<Uint8List?> _readMangaFolderCover(
       );
       return data.$3;
     } catch (e) {
-      BotToast.showText(
-        text: localizedMessage(
-          (l10n) => l10n.error_reading_archive_cover_image(e),
-        ),
+      botToast(
+        localizedMessage((l10n) => l10n.error_reading_archive_cover_image(e)),
+        tone: CoreToastTone.error,
+        second: 4,
       );
     }
   }
@@ -665,4 +677,3 @@ String _debugLocalFolder(LocalFolder folder) {
   return 'name=${name?.isNotEmpty == true ? name : '<empty>'}, '
       'path=${path?.isNotEmpty == true ? path : '<empty>'}';
 }
-
